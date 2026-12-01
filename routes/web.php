@@ -22,6 +22,13 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Halaman Dashboard Pengguna (Setelah Login)
 Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(function () {
     Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('/postingan', [UserDashboardController::class, 'store'])
+        ->name('postingan.store');
+
+    Route::post('/postingan/{id}/komentar', [UserDashboardController::class, 'storeComment'])
+        ->name('komentar.store');
+
 });
 
 
