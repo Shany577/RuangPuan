@@ -20,14 +20,6 @@ class AdminController extends Controller
         abort_unless(auth()->user()?->peran === 'admin', 403);
     }
 
-    // Dashboard utama admin
-    public function index()
-    {
-        $this->pastikanAdmin();
-
-        return view('admin.dashboard');
-    }
-
     // Menampilkan daftar akun pengguna
     public function pengguna()
     {
@@ -107,18 +99,6 @@ class AdminController extends Controller
             ->get();
 
         return view('admin.postingan.index', compact('postingan'));
-    }
-
-    // Menampilkan daftar komentar
-    public function komentar()
-    {
-        $this->pastikanAdmin();
-
-        $komentar = Komentar::with(['pengguna', 'unggahan'])
-            ->orderBy('dibuat_pada', 'desc')
-            ->get();
-
-        return view('admin.komentar.index', compact('komentar'));
     }
 
     // Menampilkan daftar laporan konten
@@ -237,5 +217,23 @@ class AdminController extends Controller
             ->with('success', 'Data direktori bantuan berhasil dihapus.');
     }
 
-    
+    // Dashboard utama admin
+    public function index()
+    {
+        $this->pastikanAdmin();
+
+        $jumlahPendaftaran = User::where('peran', 'pengguna')
+            ->where('status_akun', 'menunggu')
+            ->count();
+
+        $jumlahLaporanKonten = LaporanKonten::count();
+
+        $jumlahLaporanKejadian = LaporanKejadian::count();
+
+        return view('admin.dashboard', compact(
+            'jumlahPendaftaran',
+            'jumlahLaporanKonten',
+            'jumlahLaporanKejadian'
+        ));
+    }
 }

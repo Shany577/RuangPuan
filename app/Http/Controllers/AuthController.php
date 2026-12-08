@@ -22,7 +22,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:pengguna,email'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -34,6 +34,17 @@ class AuthController extends Controller
             'status_akun' => 'menunggu',
             'dibuat_pada' => now(),
         ]);
+
+        $penggunaBaru = User::create([
+            'nama' => $request->nama,
+            'email' => $request->email,
+            'kata_sandi' => $request->password,
+            'peran' => 'pengguna',
+            'status_akun' => 'menunggu',
+            'dibuat_pada' => now(),
+        ]);
+
+        session(['pendaftar_terakhir_id' => $penggunaBaru->getKey()]);
 
         return redirect()->route('register')
              ->with('success', 'Pendaftaran berhasil! Akun Anda sedang menunggu persetujuan admin. Silakan login setelah akun disetujui.');
