@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Unggahan;
 use App\Models\Kategori;
 use App\Models\Komentar;
+use App\Models\DirektoriBantuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,11 +20,11 @@ class UserDashboardController extends Controller
             'kategori',
             'komentar.pengguna'
         ])
-        ->where('status_moderasi', 'tampil')
-        ->orderBy('dibuat_pada', 'desc')
-        ->get();
+            ->where('status_moderasi', 'tampil')
+            ->orderBy('dibuat_pada', 'desc')
+            ->get();
 
-        // Mengubah data database menjadi format JavaScript
+        // Mengubah data postingan menjadi format untuk JavaScript
         $posts = $unggahan->map(function ($item) {
             return [
                 'id' => $item->id_unggahan,
@@ -39,7 +40,7 @@ class UserDashboardController extends Controller
                 'likes' => 0,
                 'liked' => false,
 
-                // Mengambil komentar dari database
+                // Mengambil komentar yang tampil
                 'comments' => $item->komentar
                     ->where('status_moderasi', 'tampil')
                     ->map(function ($komentar) {
@@ -52,13 +53,20 @@ class UserDashboardController extends Controller
             ];
         })->values();
 
-        // Mengambil kategori dari database
+        // Mengambil seluruh kategori
         $kategori = Kategori::all();
 
+        // Mengambil direktori bantuan yang berstatus aktif
+        $direktoriBantuan = DirektoriBantuan::where('status', 'aktif')
+            ->orderBy('nama_lembaga', 'asc')
+            ->get();
+
+        // Mengirim data ke halaman dashboard pengguna
         return view('pengguna.dashboard', compact(
             'unggahan',
             'kategori',
-            'posts'
+            'posts',
+            'direktoriBantuan'
         ));
     }
 
