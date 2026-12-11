@@ -256,34 +256,76 @@
         </div>
     </div>
 
-    <!-- Modal Laporkan Kejadian -->
-    <div id="modal-lapor-kejadian" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#0A3323]">Laporkan Kejadian</h3>
-                <button type="button" onclick="closeModal('modal-lapor-kejadian')" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
-            </div>
-            <form onsubmit="handleReport(event, 'Laporan kejadian telah dicatat. Jika berada dalam bahaya langsung, segera hubungi layanan darurat terdekat.')" class="space-y-3 text-sm">
-                <div>
-                    <label class="block font-medium mb-1">Waktu / Lokasi Kejadian</label>
-                    <input type="text" required placeholder="Contoh: Hari ini, area kampus / transportasi umum"
-                        class="w-full px-3.5 py-2 rounded-xl border border-gray-200">
-                </div>
-                <div>
-                    <label class="block font-medium mb-1">Kronologi Singkat</label>
-                    <textarea rows="3" required placeholder="Ceritakan kejadian yang ingin kamu laporkan..."
-                        class="w-full px-3.5 py-2 rounded-xl border border-gray-200"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-lapor-kejadian')" class="px-4 py-2 rounded-xl border text-gray-600">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#0A3323] text-white font-semibold">Kirim Laporan Kejadian</button>
-                </div>
-            </form>
+    
+<!-- Modal Laporkan Kejadian -->
+<div id="modal-lapor-kejadian" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-[#0A3323]">Laporkan Kejadian</h3>
+            <button type="button" onclick="closeModal('modal-lapor-kejadian')"
+                class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
         </div>
+
+        <form action="{{ route('pengguna.laporan-kejadian.store') }}"
+              method="POST" class="space-y-3 text-sm">
+
+            @csrf
+
+            <div>
+                <label class="block font-medium mb-1">Jenis Kejadian</label>
+                <input type="text" name="jenis_kegiatan"
+                    value="{{ old('jenis_kegiatan') }}"
+                    maxlength="100"
+                    placeholder="Contoh: Pelecehan, kekerasan, atau ancaman"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-200"
+                    required>
+            </div>
+
+            <div>
+                <label class="block font-medium mb-1">Tanggal Kejadian</label>
+                <input type="date" name="tanggal_kejadian"
+                    value="{{ old('tanggal_kejadian') }}"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-200">
+            </div>
+
+            <div>
+                <label class="block font-medium mb-1">Tingkat Urgensi</label>
+                <select name="tingkat_urgensi"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-200">
+                    <option value="">Pilih tingkat urgensi</option>
+                    <option value="rendah">Rendah</option>
+                    <option value="sedang">Sedang</option>
+                    <option value="tinggi">Tinggi</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-medium mb-1">Kronologi dan Lokasi Kejadian</label>
+                <textarea name="kronologi" rows="4" required
+                    placeholder="Ceritakan kronologi kejadian, waktu, lokasi, dan informasi lain yang ingin disampaikan..."
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-200">{{ old('kronologi') }}</textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button"
+                    onclick="closeModal('modal-lapor-kejadian')"
+                    class="px-4 py-2 rounded-xl border text-gray-600">
+                    Batal
+                </button>
+
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-[#0A3323] text-white font-semibold">
+                    Kirim Laporan Kejadian
+                </button>
+            </div>
+
+        </form>
     </div>
+</div>
 
     <script>
-        const currentUserName = @json(Auth::user()->name ?? 'Pengguna');
+        const currentUserName = @json(Auth::user()->nama ?? 'Pengguna');
 
         let posts = [
             {

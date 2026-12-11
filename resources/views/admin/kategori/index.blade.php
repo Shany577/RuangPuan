@@ -46,6 +46,10 @@
                         class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                         Kelola Direktori Bantuan
                 </a>
+                <a href="{{ route('admin.riwayat-laporan.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Riwayat Laporan
+                </a>
             </nav>
         </div>
 

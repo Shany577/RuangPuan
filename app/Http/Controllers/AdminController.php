@@ -134,6 +134,22 @@ class AdminController extends Controller
         return view('admin.laporan-kejadian.index', compact('laporan'));
     }
 
+    // Menampilkan riwayat semua laporan
+    public function riwayatLaporan()
+    {
+        $this->pastikanAdmin();
+
+        $kejadian = LaporanKejadian::with('pelapor')
+            ->orderBy('dibuat_pada', 'desc')
+            ->get();
+
+        $konten = LaporanKonten::with(['unggahan', 'komentar', 'pelapor'])
+            ->orderBy('dibuat_pada', 'desc')
+            ->get();
+
+        return view('admin.riwayat-laporan.index', compact('kejadian', 'konten'));
+    }
+
     // Menampilkan daftar direktori bantuan
     public function direktoriBantuan()
     {

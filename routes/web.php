@@ -21,7 +21,13 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Halaman Dashboard Pengguna (Setelah Login)
 Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(function () {
-    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])
+        ->name('dashboard');
+
+    // Menyimpan laporan kejadian
+    Route::post('/laporan-kejadian', [UserDashboardController::class, 'store'])
+        ->name('laporan-kejadian.store');
 });
 
 
@@ -69,6 +75,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
     Route::get('/laporan-kejadian', [AdminController::class, 'laporanKejadian'])
         ->name('laporan-kejadian.index');
+
+    Route::get('/riwayat-laporan', [AdminController::class, 'riwayatLaporan'])
+        ->name('riwayat-laporan.index');
 
     Route::get('/direktori-bantuan', [AdminController::class, 'direktoriBantuan'])
         ->name('direktori-bantuan.index');
