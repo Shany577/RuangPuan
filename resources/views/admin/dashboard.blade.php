@@ -32,10 +32,6 @@
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Kelola Postingan
                 </a>
-                <a href="{{ route('admin.komentar.index') }}"
-                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
-                    Kelola Komentar
-                </a>
                 <a href="{{ route('admin.laporan-konten.index') }}"
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Tinjau Laporan Konten
@@ -47,6 +43,10 @@
                 <a href="{{ route('admin.direktori-bantuan.index') }}"
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Kelola Direktori Bantuan
+                </a>
+                <a href="{{ route('admin.riwayat-laporan.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Riwayat Laporan
                 </a>
             </nav>
         </div>
@@ -70,19 +70,19 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-[#0A3323]">
                 <h3 class="text-sm font-semibold text-gray-500">Persetujuan Pendaftaran</h3>
-                <p class="text-3xl font-bold mt-2 text-[#0A3323]">0</p>
+                <p class="text-3xl font-bold mt-2 text-[#0A3323]">{{ $jumlahPendaftaran ?? 0 }}</p>
                 <p class="text-xs text-gray-400 mt-1">Menunggu verifikasi admin</p>
             </div>
 
             <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-[#D3968C]">
                 <h3 class="text-sm font-semibold text-gray-500">Laporan Konten</h3>
-                <p class="text-3xl font-bold mt-2 text-[#0A3323]">0</p>
+                <p class="text-3xl font-bold mt-2 text-[#0A3323]">{{ $jumlahLaporanKonten ?? 0 }}</p>
                 <p class="text-xs text-gray-400 mt-1">Perlu ditinjau</p>
             </div>
 
             <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-[#839958]">
                 <h3 class="text-sm font-semibold text-gray-500">Laporan Kejadian</h3>
-                <p class="text-3xl font-bold mt-2 text-[#0A3323]">0</p>
+                <p class="text-3xl font-bold mt-2 text-[#0A3323]">{{ $jumlahLaporanKejadian ?? 0 }}</p>
                 <p class="text-xs text-gray-400 mt-1">Laporan masuk</p>
             </div>
         </div>

@@ -6,28 +6,61 @@
     <title>Kelola Direktori Bantuan - RuangPuan</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-[#F7F4D5] min-h-screen">
+<body class="bg-[#F7F4D5] text-[#0A3323] font-sans min-h-screen flex">
 
-    <div class="bg-[#0A3323] text-white px-8 py-5">
-        <h1 class="text-2xl font-bold">RuangPuan</h1>
-        <p class="text-sm text-gray-200">Panel Administrator</p>
-    </div>
-
-    <main class="p-8">
-        <div class="mb-6">
-            <a href="{{ route('admin.dashboard') }}"
-               class="text-[#0A3323] hover:underline">
-                ← Kembali ke Dashboard
-            </a>
-
-            <h2 class="text-2xl font-bold text-[#0A3323] mt-4">
-                Kelola Direktori Bantuan
-            </h2>
-
-            <p class="text-gray-600 mt-1">
-                Daftar lembaga dan layanan bantuan yang tersedia.
-            </p>
+    <!-- Sidebar Menu Admin (Sesuai Use Case) -->
+    <aside class="w-64 shrink-0 sticky top-0 h-screen bg-[#0A3323] text-white flex flex-col justify-between p-6">
+        <div>
+            <h1 class="text-2xl font-bold tracking-wide text-[#F7F4D5] mb-8">RuangPuan Admin</h1>
+            <nav class="space-y-2 text-sm">
+                <a href="{{ route('admin.dashboard') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Dashboard Utama
+                </a>
+                <a href="{{ route('admin.pengguna.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Kelola Akun Pengguna
+                </a>
+                <a href="{{ route('admin.pendaftaran.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Persetujuan Pendaftaran
+                </a>
+                <a href="{{ route('admin.kategori.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Kelola Kategori
+                </a>
+                <a href="{{ route('admin.postingan.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Kelola Postingan
+                </a>
+                <a href="{{ route('admin.laporan-konten.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Tinjau Laporan Konten
+                </a>
+                <a href="{{ route('admin.laporan-kejadian.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Tinjau Laporan Kejadian
+                </a>
+                <a href="{{ route('admin.direktori-bantuan.index') }}" class="block px-4 py-2.5 rounded-xl bg-[#839958] text-white font-semibold">
+                    Kelola Direktori Bantuan
+                </a>
+                <a href="{{ route('admin.riwayat-laporan.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Riwayat Laporan
+                </a>
+            </nav>
         </div>
+
+        <form action="{{ route('logout') }}" method="POST" class="mt-8">
+            @csrf
+            <button type="submit" class="w-full bg-[#D3968C] hover:bg-red-500 text-[#0A3323] hover:text-white font-semibold py-2 rounded-xl transition">
+                Logout
+            </button>
+        </form>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-8">
+        <div class="mb-6">
 
 
 @if (session('success'))
