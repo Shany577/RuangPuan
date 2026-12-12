@@ -97,4 +97,18 @@
     </div>
 
 </body>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const registerForm = document.querySelector('form[action*="register"]') || document.querySelector('form');
+        if (!registerForm) return;
+
+        registerForm.addEventListener('submit', function () {
+            const submitBtn = registerForm.querySelector('button[type="submit"], input[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            }
+        });
+    });
+</script>
 </html>

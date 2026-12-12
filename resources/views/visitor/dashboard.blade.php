@@ -21,11 +21,73 @@
                 <a href="#regulasi-hak" class="hover:text-[#D3968C] transition">Perlindungan & Hukum</a>
             </nav>
 
-            <a href="{{ route('login') }}"
-                class="bg-[#D3968C] hover:bg-[#839958] text-[#0A3323] hover:text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
-                Login
-            </a>
-        </div>
+           <div class="flex items-center gap-3">
+                <div class="relative">
+                    <button type="button" onclick="toggleNotifAkun()"
+                        aria-label="Notifikasi Progres Akun"
+                        class="relative p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F7F4D5] transition">
+                        <!-- Ikon Lonceng (Selalu Muncul) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+
+                        <!-- Titik Penanda Hanya Muncul Jika Ada Progres Akun -->
+                        @if ($notifPendaftaran)
+                            <span class="absolute top-1.5 right-1.5 block h-2.5 w-2.5 rounded-full bg-[#D3968C] ring-2 ring-[#0A3323]"></span>
+                        @endif
+                    </button>
+
+                    <!-- Panel Dropdown Notifikasi -->
+                    <div id="notif-akun-panel"
+                        class="hidden absolute right-0 mt-2 w-80 bg-white text-[#0A3323] rounded-2xl shadow-xl border border-[#839958]/30 p-4 z-50 text-left">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#839958]">
+                                Notifikasi Akun
+                            </span>
+
+                            @if ($notifPendaftaran)
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full
+                                    {{ $notifPendaftaran->status_akun === 'aktif' ? 'bg-green-100 text-green-800' : ($notifPendaftaran->status_akun === 'menunggu' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700') }}">
+                                    {{ ucfirst($notifPendaftaran->status_akun) }}
+                                </span>
+                            @endif
+                        </div>
+
+                        @if ($notifPendaftaran)
+                            <div class="mt-3 space-y-1.5 text-xs">
+                                <p class="font-semibold text-sm text-[#0A3323]">{{ $notifPendaftaran->nama }}</p>
+                                <p class="text-gray-500">{{ $notifPendaftaran->email }}</p>
+
+                                @if ($notifPendaftaran->status_akun === 'menunggu')
+                                    <p class="text-gray-700 leading-relaxed pt-1">
+                                        Tahap 1/2: Pendaftaran diterima dan sedang <span class="font-semibold">menunggu persetujuan admin</span>.
+                                    </p>
+                                @elseif ($notifPendaftaran->status_akun === 'aktif')
+                                    <p class="text-green-700 leading-relaxed pt-1">
+                                        Tahap 2/2: <span class="font-semibold">Akun kamu sudah aktif!</span> Silakan klik tombol Login untuk masuk ke RuangPuan.
+                                    </p>
+                                @elseif ($notifPendaftaran->status_akun === 'ditolak')
+                                    <p class="text-red-700 leading-relaxed pt-1">
+                                        Pendaftaran akun ini ditolak oleh admin. Silakan daftar ulang atau hubungi admin.
+                                    </p>
+                                @endif
+                            </div>
+                        @else
+                            <div class="py-5 text-center space-y-1">
+                                <p class="text-xs font-semibold text-gray-600">Belum ada notifikasi</p>
+                                <p class="text-[11px] text-gray-400">
+                                    Progres pendaftaran akun akan muncul di sini setelah kamu mendaftar.
+                                </p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <a href="{{ route('login') }}"
+                    class="bg-[#D3968C] hover:bg-[#839958] text-[#0A3323] hover:text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+                    Login
+                </a>
+            </div>
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-8 space-y-10">
@@ -255,6 +317,21 @@
                 card.classList.toggle('hidden', !show);
             });
         }
+
+        function toggleNotifAkun() {
+            const panel = document.getElementById('notif-akun-panel');
+            if (panel) {
+                panel.classList.toggle('hidden');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            const panel = document.getElementById('notif-akun-panel');
+            const btn = e.target.closest('button[onclick="toggleNotifAkun()"]');
+            if (panel && !panel.contains(e.target) && !btn) {
+                panel.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>

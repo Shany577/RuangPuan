@@ -21,22 +21,24 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:pengguna,email'],
+            'nama' => ['required', 'string', 'max:50'],
+            'email' => ['required', 'email', 'max:50', 'unique:pengguna,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        User::create([
+        $penggunaBaru = User::create([
             'nama' => $request->nama,
             'email' => $request->email,
-            'kata_sandi' => $request->password,
+            'kata_sandi' => $request->password, // otomatis di-hash oleh model User
             'peran' => 'pengguna',
             'status_akun' => 'menunggu',
             'dibuat_pada' => now(),
         ]);
 
+        session(['pendaftar_terakhir_id' => $penggunaBaru->getKey()]);
+
         return redirect()->route('register')
-             ->with('success', 'Pendaftaran berhasil! Akun Anda sedang menunggu persetujuan admin. Silakan login setelah akun disetujui.');
+            ->with('success', 'Pendaftaran berhasil! Akun Anda sedang menunggu persetujuan admin. Silakan login setelah akun disetujui.');
     }
 
     public function login(Request $request)

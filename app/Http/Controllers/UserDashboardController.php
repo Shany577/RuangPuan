@@ -6,6 +6,7 @@ use App\Models\Unggahan;
 use App\Models\Kategori;
 use App\Models\Komentar;
 use App\Models\DirektoriBantuan;
+use App\Models\LaporanKejadian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,7 +15,6 @@ class UserDashboardController extends Controller
     // Menampilkan dashboard dan seluruh postingan
     public function index()
     {
-        // Mengambil postingan yang tampil beserta relasinya
         $unggahan = Unggahan::with([
             'pengguna',
             'kategori',
@@ -24,7 +24,7 @@ class UserDashboardController extends Controller
             ->orderBy('dibuat_pada', 'desc')
             ->get();
 
-        // Mengubah data postingan menjadi format untuk JavaScript
+        // Mengubah data postingan menjadi format JavaScript
         $posts = $unggahan->map(function ($item) {
             return [
                 'id' => $item->id_unggahan,
@@ -40,7 +40,6 @@ class UserDashboardController extends Controller
                 'likes' => 0,
                 'liked' => false,
 
-                // Mengambil komentar yang tampil
                 'comments' => $item->komentar
                     ->where('status_moderasi', 'tampil')
                     ->map(function ($komentar) {
@@ -56,12 +55,11 @@ class UserDashboardController extends Controller
         // Mengambil seluruh kategori
         $kategori = Kategori::all();
 
-        // Mengambil direktori bantuan yang berstatus aktif
+        // Mengambil direktori bantuan aktif
         $direktoriBantuan = DirektoriBantuan::where('status', 'aktif')
             ->orderBy('nama_lembaga', 'asc')
             ->get();
 
-        // Mengirim data ke halaman dashboard pengguna
         return view('pengguna.dashboard', compact(
             'unggahan',
             'kategori',
@@ -69,6 +67,10 @@ class UserDashboardController extends Controller
             'direktoriBantuan'
         ));
     }
+
+    // ==========================================
+    // FITUR POSTINGAN PENGGUNA
+    // ==========================================
 
     // Menyimpan postingan baru
     public function store(Request $request)
@@ -97,32 +99,62 @@ class UserDashboardController extends Controller
     // Menyimpan komentar pada postingan
     public function storeComment(Request $request, $id)
     {
-        // Validasi isi komentar
         $validated = $request->validate([
             'isi_komentar' => 'required|string|max:5000',
         ]);
 
-        // Memastikan postingan tersedia dan berstatus tampil
+        // Memastikan postingan tersedia dan tampil
         $unggahan = Unggahan::where('id_unggahan', $id)
             ->where('status_moderasi', 'tampil')
             ->firstOrFail();
 
-        // Menyimpan komentar ke database
         Komentar::create([
             'isi_komentar' => $validated['isi_komentar'],
             'status_moderasi' => 'tampil',
             'dibuat_pada' => now(),
 
-            // Relasi dengan postingan
             'unggahan_id_unggahan' => $unggahan->id_unggahan,
             'unggahan_pengguna_id_pengguna' => $unggahan->pengguna_id_pengguna,
-
-            // Relasi dengan pengguna yang berkomentar
             'pengguna_id_pengguna' => Auth::id(),
         ]);
 
         return redirect()
             ->route('pengguna.dashboard')
             ->with('success', 'Komentar berhasil ditambahkan!');
+    }
+
+    // ==========================================
+    // FITUR LAPORAN KEJADIAN PENGGUNA
+    // ==========================================
+
+    // Menyimpan laporan kejadian
+    public function storeLaporanKejadian(Request $request)
+    {
+        $validated = $request->validate([
+            'jenis_kegiatan' => 'nullable|string|max:100',
+            'kronologi' => 'required|string',
+            'tanggal_kejadian' => 'nullable|date',
+            'tingkat_urgensi' => 'nullable|in:rendah,sedang,tinggi',
+        ]);
+
+        LaporanKejadian::create([
+            'jenis_kegiatan' => $validated['jenis_kegiatan'] ?? null,
+            'kronologi' => $validated['kronologi'],
+            'tanggal_kejadian' => $validated['tanggal_kejadian'] ?? null,
+            'tingkat_urgensi' => $validated['tingkat_urgensi'] ?? null,
+            'status_laporan' => 'menunggu',
+            'dibuat_pada' => now(),
+
+            // ID pengguna sebagai pelapor
+            'pengguna_id_pengguna1' => Auth::id(),
+
+            // Belum ditinjau admin
+            'pengguna_id_pengguna' => null,
+            'direktori_bantuan_id_bantuan' => null,
+        ]);
+
+        return redirect()
+            ->route('pengguna.dashboard')
+            ->with('success', 'Laporan kejadian berhasil dikirim.');
     }
 }
