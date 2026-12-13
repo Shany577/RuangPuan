@@ -8,6 +8,16 @@
 </head>
 <body class="bg-[#F7F4D5] text-[#0A3323] font-sans min-h-screen flex flex-col">
 
+    @php
+        // Postingan untuk guest (read-only). Jika controller sudah mengirim $postsGuest, pakai itu.
+        // Jika belum, ambil langsung di sini supaya halaman tetap berjalan.
+        $postsGuest = $postsGuest ?? \App\Models\Unggahan::with(['kategori', 'komentar.pengguna'])
+            ->where('status_moderasi', 'tampil')
+            ->orderBy('dibuat_pada', 'desc')
+            ->take(6)
+            ->get();
+    @endphp
+
     <!-- Navbar Pengunjung -->
     <header class="bg-[#0A3323] text-white sticky top-0 z-40 shadow-sm">
         <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
@@ -21,7 +31,7 @@
                 <a href="#regulasi-hak" class="hover:text-[#D3968C] transition">Perlindungan & Hukum</a>
             </nav>
 
-           <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3">
                 <div class="relative">
                     <button type="button" onclick="toggleNotifAkun()"
                         aria-label="Notifikasi Progres Akun"
@@ -32,7 +42,7 @@
                         </svg>
 
                         <!-- Titik Penanda Hanya Muncul Jika Ada Progres Akun -->
-                        @if ($notifPendaftaran)
+                        @if (!empty($notifPendaftaran))
                             <span class="absolute top-1.5 right-1.5 block h-2.5 w-2.5 rounded-full bg-[#D3968C] ring-2 ring-[#0A3323]"></span>
                         @endif
                     </button>
@@ -45,7 +55,7 @@
                                 Notifikasi Akun
                             </span>
 
-                            @if ($notifPendaftaran)
+                            @if (!empty($notifPendaftaran))
                                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full
                                     {{ $notifPendaftaran->status_akun === 'aktif' ? 'bg-green-100 text-green-800' : ($notifPendaftaran->status_akun === 'menunggu' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700') }}">
                                     {{ ucfirst($notifPendaftaran->status_akun) }}
@@ -53,7 +63,7 @@
                             @endif
                         </div>
 
-                        @if ($notifPendaftaran)
+                        @if (!empty($notifPendaftaran))
                             <div class="mt-3 space-y-1.5 text-xs">
                                 <p class="font-semibold text-sm text-[#0A3323]">{{ $notifPendaftaran->nama }}</p>
                                 <p class="text-gray-500">{{ $notifPendaftaran->email }}</p>
@@ -84,10 +94,16 @@
                 </div>
 
                 <a href="{{ route('login') }}"
-                    class="bg-[#D3968C] hover:bg-[#839958] text-[#0A3323] hover:text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+                    class="inline-flex items-center justify-center bg-[#D3968C] border-2 border-[#D3968C] text-[#0A3323] hover:bg-[#F7F4D5] hover:border-[#F7F4D5] font-semibold px-5 py-1.5 rounded-full text-sm transition">
                     Login
                 </a>
+
+                <a href="{{ route('register') }}"
+                    class="inline-flex items-center justify-center border-2 border-[#839958] bg-[#839958] text-white hover:bg-[#F7F4D5] hover:border-[#F7F4D5] hover:text-[#0A3323] font-semibold px-5 py-1.5 rounded-full text-sm transition">
+                    Register
+                </a>
             </div>
+        </div>
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-8 space-y-10">
@@ -104,28 +120,36 @@
                 <p class="text-sm md:text-base text-gray-600 leading-relaxed">
                     Jelajahi cerita kebersamaan perempuan, pahami payung hukum perlindungan perempuan dan anak, serta temukan ruang dukungan yang aman dan saling menguatkan.
                 </p>
-                <div class="flex flex-wrap gap-3 pt-2">
+                <div class="pt-2 space-y-4 max-w-md">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="{{ route('register') }}"
+                            class="inline-flex items-center justify-center bg-[#0A3323] border-2 border-[#0A3323] text-[#F7F4D5] hover:bg-[#839958] hover:border-[#839958] hover:text-white font-semibold px-5 py-3 rounded-full text-sm shadow-sm transition">
+                            Daftar Sekarang
+                        </a>
+                        <a href="{{ route('login') }}"
+                            class="inline-flex items-center justify-center bg-[#F7F4D5] border-2 border-[#839958] text-[#0A3323] hover:bg-[#839958] hover:text-white font-semibold px-5 py-3 rounded-full text-sm transition">
+                            Masuk ke Komunitas
+                        </a>
+                    </div>
+
                     <a href="#regulasi-hak"
-                        class="bg-[#839958] hover:bg-[#0A3323] text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#839958] hover:text-[#0A3323] transition">
                         Jelajahi Konten & Hukum
-                    </a>
-                    <a href="{{ route('login') }}"
-                        class="bg-[#F7F4D5] hover:bg-[#D3968C]/40 text-[#0A3323] font-semibold px-5 py-2.5 rounded-xl text-sm transition">
-                        Masuk ke Komunitas
+                        <span aria-hidden="true">→</span>
                     </a>
                 </div>
             </div>
 
             <!-- Visual Kegiatan Wanita Berkumpul -->
-            <div id="komunitas" class="space-y-3">
+            <div class="space-y-3">
                 <div class="relative rounded-2xl overflow-hidden shadow-md border border-[#839958]/20 bg-[#F7F4D5]">
                     <img
-                        src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80"
-                        alt="Sekelompok wanita berkumpul tertawa dan berdiskusi penuh semangat"
-                        class="w-full h-72 object-cover"
+                        src="{{ asset('images/komunitas_perempuan.jpg') }}"
+                        alt="Ilustrasi sekelompok perempuan beragam berbaring melingkar sambil memegang bunga"
+                        class="block w-full aspect-[5/4] object-cover object-center"
                         onerror="this.style.display='none'; document.getElementById('img-fallback').classList.remove('hidden');"
                     >
-                    <div id="img-fallback" class="hidden h-72 p-6 flex flex-col justify-center items-center text-center bg-[#0A3323] text-[#F7F4D5]">
+                    <div id="img-fallback" class="hidden aspect-[5/4] w-full p-6 flex flex-col justify-center items-center text-center bg-[#0A3323] text-[#F7F4D5]">
                         <p class="text-lg font-bold">Lingkar Dukungan & Aktivitas Seru Perempuan</p>
                         <p class="text-xs text-[#F7F4D5]/80 mt-1 max-w-sm">
                             Ruang berkumpul, berbagi tawa, diskusi kreatif, dan saling menguatkan antarperempuan.
@@ -137,6 +161,95 @@
                     <span>Saling Menguatkan • Aman • Inklusif</span>
                 </div>
             </div>
+        </section>
+
+        <!-- Komunitas (Read-only untuk Guest) -->
+        <section id="komunitas" class="space-y-5">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-[#839958] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[#839958]">Komunitas RuangPuan</p>
+                    <h2 class="text-2xl font-bold text-[#0A3323] mt-0.5">Cerita & Dukungan dari Komunitas</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Cuplikan postingan terbaru dari anggota. Identitas penulis disamarkan demi keamanan.
+                        Daftar atau login untuk ikut berkomentar dan berbagi cerita.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="{{ route('login') }}"
+                        class="inline-flex items-center justify-center bg-[#F7F4D5] border-2 border-[#839958] text-[#0A3323] hover:bg-[#839958] hover:text-white font-semibold px-5 py-2 rounded-full text-sm transition">
+                        Login
+                    </a>
+                    <a href="{{ route('register') }}"
+                        class="inline-flex items-center justify-center bg-[#0A3323] border-2 border-[#0A3323] text-[#F7F4D5] hover:bg-[#839958] hover:border-[#839958] hover:text-white font-semibold px-5 py-2 rounded-full text-sm transition">
+                        Register
+                    </a>
+                </div>
+            </div>
+
+            @if ($postsGuest->count() > 0)
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @foreach ($postsGuest as $post)
+                        @php
+                            $komentarTampil = $post->komentar->where('status_moderasi', 'tampil')->values();
+                        @endphp
+
+                        <article class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-[#839958] space-y-3 flex flex-col">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-base text-[#0A3323]">{{ $post->judul }}</h3>
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        Oleh <span class="font-medium text-[#0A3323]">Anggota RuangPuan</span>
+                                        • {{ $post->kategori->nama_kategori ?? 'Tanpa kategori' }}
+                                        @if ($post->dibuat_pada)
+                                            • {{ \Carbon\Carbon::parse($post->dibuat_pada)->diffForHumans() }}
+                                        @endif
+                                    </p>
+                                </div>
+                            </div>
+
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line flex-1">{{ \Illuminate\Support\Str::limit($post->isi, 220) }}</p>
+
+                            <div class="pt-3 border-t border-gray-100 space-y-2">
+                                <p class="text-xs font-semibold text-[#0A3323]">
+                                    💬 {{ $komentarTampil->count() }} komentar
+                                </p>
+
+                                @if ($komentarTampil->count() > 0)
+                                    <div class="space-y-1.5 text-xs text-gray-700">
+                                        @foreach ($komentarTampil->take(2) as $komentar)
+                                            <p class="bg-[#F7F4D5]/60 px-3 py-2 rounded-lg">
+                                                <span class="font-semibold">Anggota:</span>
+                                                {{ \Illuminate\Support\Str::limit($komentar->isi_komentar, 120) }}
+                                            </p>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                <a href="{{ route('login') }}" class="inline-block text-xs font-semibold text-[#839958] hover:text-[#0A3323]">
+                                    Login untuk ikut berkomentar →
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="bg-[#0A3323] text-white p-5 rounded-2xl flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <p class="text-sm text-white/90">
+                        Ingin melihat lebih banyak cerita dan ikut memberi dukungan? Bergabunglah dengan komunitas RuangPuan.
+                    </p>
+                    <a href="{{ route('register') }}"
+                        class="inline-flex items-center justify-center bg-[#D3968C] border-2 border-[#D3968C] text-[#0A3323] hover:bg-[#F7F4D5] hover:border-[#F7F4D5] font-semibold px-6 py-2.5 rounded-full text-sm text-center transition shrink-0">
+                        Daftar untuk Melihat Lebih Banyak
+                    </a>
+                </div>
+            @else
+                <div class="bg-white p-8 rounded-2xl text-center text-sm text-gray-500 shadow-sm">
+                    <div class="text-4xl mb-3">📝</div>
+                    <p class="font-semibold text-[#0A3323]">Belum Ada Postingan</p>
+                    <p class="mt-1">Jadilah yang pertama berbagi cerita. Daftar dan mulai bergabung.</p>
+                </div>
+            @endif
         </section>
 
         <!-- Bagian Dasar Hukum & Perlindungan Perempuan dan Anak -->
