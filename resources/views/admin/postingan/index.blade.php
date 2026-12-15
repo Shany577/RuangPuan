@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -62,6 +61,50 @@
     </aside>
 
     <main class="flex-1 min-w-0 p-8">
+
+        @if (session('success'))
+            <p class="bg-green-100 text-green-800 px-4 py-3 rounded-xl text-sm mb-4">{{ session('success') }}</p>
+        @endif
+        @if ($errors->any())
+            <p class="bg-red-100 text-red-700 px-4 py-3 rounded-xl text-sm mb-4">{{ $errors->first() }}</p>
+        @endif
+
+        @php($gambarPengajuan = \Illuminate\Support\Facades\DB::table('gambar_postingan')->whereIn('pengajuan_id', $pengajuan->pluck('id_pengajuan'))->orderBy('urutan')->get()->groupBy('pengajuan_id'))
+
+        <div class="bg-white rounded-2xl shadow-md p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-2">Menunggu Persetujuan ({{ $pengajuan->count() }})</h2>
+            <p class="text-gray-500 text-sm mb-4">Pilih kategori, lalu setujui agar postingan tampil di beranda. Pengguna otomatis mendapat notifikasi.</p>
+
+            @forelse ($pengajuan as $p)
+                <div class="border rounded-xl p-4 mb-3">
+                    <p class="font-semibold">{{ $p->judul }}</p>
+                    <p class="text-xs text-gray-500">Oleh {{ $p->nama }} &bull; {{ \Illuminate\Support\Carbon::parse($p->dibuat_pada)->format('d/m/Y H:i') }}</p>
+                    <p class="text-sm mt-2 whitespace-pre-line">{{ $p->isi }}</p>
+                    @include('pengguna.partials.galeri', ['gambar' => $gambarPengajuan[$p->id_pengajuan] ?? collect()])
+
+                    <div class="flex flex-wrap gap-3 mt-3 items-start">
+                        <form action="{{ route('admin.pengajuan.setujui', $p->id_pengajuan) }}" method="POST" class="flex gap-2">
+                            @csrf @method('PUT')
+                            <select name="kategori_id" required class="border rounded-lg px-3 py-2 text-sm">
+                                <option value="">Pilih kategori</option>
+                                @foreach ($kategori as $k)
+                                    <option value="{{ $k->id_kategori }}">{{ $k->nama_kategori }}</option>
+                                @endforeach
+                            </select>
+                            <button class="px-4 py-2 rounded-lg bg-[#839958] text-white text-sm font-semibold">Setujui</button>
+                        </form>
+
+                        <form action="{{ route('admin.pengajuan.tolak', $p->id_pengajuan) }}" method="POST" class="flex gap-2">
+                            @csrf @method('PUT')
+                            <input type="text" name="catatan_admin" maxlength="255" placeholder="Alasan (opsional)" class="border rounded-lg px-3 py-2 text-sm">
+                            <button class="px-4 py-2 rounded-lg bg-[#D3968C] text-[#0A3323] text-sm font-semibold">Tolak</button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <p class="text-center text-gray-500 py-6">Tidak ada postingan yang menunggu.</p>
+            @endforelse
+        </div>
 
         <div class="bg-white rounded-2xl shadow-md p-6">
             <h2 class="text-2xl font-bold mb-2">

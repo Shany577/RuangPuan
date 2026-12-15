@@ -98,7 +98,16 @@ class AdminController extends Controller
             ->orderBy('dibuat_pada', 'desc')
             ->get();
 
-        return view('admin.postingan.index', compact('postingan'));
+        $pengajuan = \Illuminate\Support\Facades\DB::table('pengajuan_postingan')
+            ->join('pengguna', 'pengguna.id_pengguna', '=', 'pengajuan_postingan.pengguna_id')
+            ->where('pengajuan_postingan.status', 'menunggu')
+            ->select('pengajuan_postingan.*', 'pengguna.nama')
+            ->orderBy('pengajuan_postingan.dibuat_pada')
+            ->get();
+
+        $kategori = \App\Models\Kategori::orderBy('nama_kategori')->get();
+
+        return view('admin.postingan.index', compact('postingan', 'pengajuan', 'kategori'));
     }
 
     // Menampilkan daftar laporan konten
