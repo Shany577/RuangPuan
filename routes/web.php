@@ -8,6 +8,8 @@ use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\PostinganController;
 use App\Http\Controllers\PengajuanPostinganController;
+use App\Http\Controllers\GambarController;
+use App\Http\Controllers\ChatController;
 
 // Halaman Pengunjung
 Route::get('/', [VisitorController::class, 'index'])->name('home');
@@ -21,26 +23,35 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Halaman Dashboard Pengguna (Setelah Login)
+// Halaman Dashboard Pengguna
 Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(function () {
 
+    // Beranda & Postingan (dengan persetujuan admin)
     Route::get('/dashboard', [PostinganController::class, 'beranda'])->name('dashboard');
     Route::get('/postingan', [PostinganController::class, 'saya'])->name('postingan');
     Route::post('/postingan', [PostinganController::class, 'store'])->name('postingan.store');
     Route::get('/notifikasi', [PostinganController::class, 'notifikasi'])->name('notifikasi');
 
-    // Menyimpan laporan kejadian
-    Route::post('/laporan-kejadian', [UserDashboardController::class, 'store'])
+    // Fitur Komentar
+    Route::post('/postingan/{id}/komentar', [UserDashboardController::class, 'storeComment'])
+        ->name('komentar.store');
+
+    // Fitur Laporan Kejadian
+    Route::get('/laporan-kejadian', function () {
+        return view('pengguna.laporan-kejadian.index');
+    })->name('kejadian');
+
+    Route::post('/laporan-kejadian', [UserDashboardController::class, 'storeLaporanKejadian'])
         ->name('laporan-kejadian.store');
 
-    Route::view('/laporan-kejadian', 'pengguna.laporan-kejadian.index')
-        ->name('kejadian');
+    // Direktori Bantuan
+    Route::view('/direktori-bantuan', 'pengguna.direktori-bantuan.index')
+        ->name('direktori');
 
-    Route::view('/direktori-bantuan', 'pengguna.direktori-bantuan.index')->name('direktori');
-    Route::view('/laporan-konten', 'pengguna.laporan-konten.index')->name('konten');
+    // Laporan Konten
+    Route::view('/laporan-konten', 'pengguna.laporan-konten.index')
+        ->name('konten');
 });
-
-
 
 // Halaman Dashboard Admin
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
@@ -53,18 +64,19 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/pengguna', [AdminController::class, 'pengguna'])
         ->name('pengguna.index');
 
-    // Mengubah Status Akun Pengguna
     Route::put('/pengguna/{id}/status', [AdminController::class, 'ubahStatusPengguna'])
         ->name('pengguna.status');
 
+    // Mengelola Pendaftaran
     Route::get('/pendaftaran', [AdminController::class, 'pendaftaran'])
-    ->name('pendaftaran.index');
+        ->name('pendaftaran.index');
 
     Route::put('/pendaftaran/{id}/status', [AdminController::class, 'ubahStatusPendaftaran'])
-    ->name('pendaftaran.status');
+        ->name('pendaftaran.status');
 
+    // Mengelola Kategori
     Route::get('/kategori', [KategoriController::class, 'index'])
-    ->name('kategori.index');
+        ->name('kategori.index');
 
     Route::post('/kategori', [KategoriController::class, 'store'])
         ->name('kategori.store');
@@ -75,21 +87,33 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::delete('/kategori/{id}', [KategoriController::class, 'destroy'])
         ->name('kategori.destroy');
 
+    // Mengelola Postingan
     Route::get('/postingan', [AdminController::class, 'postingan'])
         ->name('postingan.index');
 
+    Route::put('/pengajuan-postingan/{id}/setujui', [PengajuanPostinganController::class, 'setujui'])
+        ->name('pengajuan.setujui');
+
+    Route::put('/pengajuan-postingan/{id}/tolak', [PengajuanPostinganController::class, 'tolak'])
+        ->name('pengajuan.tolak');
+
+    // Mengelola Komentar
     Route::get('/komentar', [AdminController::class, 'komentar'])
         ->name('komentar.index');
 
+    // Mengelola Laporan Konten
     Route::get('/laporan-konten', [AdminController::class, 'laporanKonten'])
         ->name('laporan-konten.index');
 
+    // Mengelola Laporan Kejadian
     Route::get('/laporan-kejadian', [AdminController::class, 'laporanKejadian'])
         ->name('laporan-kejadian.index');
 
+    // Riwayat Laporan
     Route::get('/riwayat-laporan', [AdminController::class, 'riwayatLaporan'])
         ->name('riwayat-laporan.index');
 
+    // Mengelola Direktori Bantuan
     Route::get('/direktori-bantuan', [AdminController::class, 'direktoriBantuan'])
         ->name('direktori-bantuan.index');
 
@@ -105,19 +129,12 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::delete('/direktori-bantuan/{id}', [AdminController::class, 'hapusDirektoriBantuan'])
         ->name('direktori-bantuan.destroy');
 
-    Route::put('/pengajuan-postingan/{id}/setujui', [PengajuanPostinganController::class, 'setujui'])
-        ->name('pengajuan.setujui');
-
-    Route::put('/pengajuan-postingan/{id}/tolak', [PengajuanPostinganController::class, 'tolak'])
-        ->name('pengajuan.tolak');
-
-    // Chat laporan kejadian (admin & pelapor)
-    Route::middleware(['auth'])->group(function () {
-        Route::get('/laporan-saya', [\App\Http\Controllers\ChatController::class, 'laporanSaya'])->name('laporan-saya');
-        Route::get('/laporan/{id}/chat', [\App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
-        Route::post('/laporan/{id}/chat', [\App\Http\Controllers\ChatController::class, 'kirim'])->name('chat.kirim');
-        Route::get('/chat-berkas/{idPesan}', [\App\Http\Controllers\ChatController::class, 'berkas'])->name('chat.berkas');
-
-    
+    // Chat laporan kejadian (belum aktif, tampilannya belum dibuat)
+    Route::get('/laporan-saya', [ChatController::class, 'laporanSaya'])->name('laporan-saya');
+    Route::get('/laporan/{id}/chat', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/laporan/{id}/chat', [ChatController::class, 'kirim'])->name('chat.kirim');
+    Route::get('/chat-berkas/{idPesan}', [ChatController::class, 'berkas'])->name('chat.berkas');
 });
-});
+
+// Gambar postingan (hanya untuk anggota yang login)
+Route::middleware(['auth'])->get('/gambar/{id}', [GambarController::class, 'show'])->name('gambar');
