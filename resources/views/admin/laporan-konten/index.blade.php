@@ -79,81 +79,136 @@
                 </div>
             @else
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
+                
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-[#0A3323] text-white">
+                        <tr>
+                            <th class="p-4">No.</th>
+                            <th class="p-4">Jenis</th>
+                            <th class="p-4">Konten Dilaporkan</th>
+                            <th class="p-4">Pemilik Konten</th>
+                            <th class="p-4">Pelapor</th>
+                            <th class="p-4">Alasan</th>
+                            <th class="p-4">Keterangan</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4">Tanggal</th>
+                            <th class="p-4">Peninjau</th>
+                            <th class="p-4">Tindakan</th>
+                        </tr>
+                    </thead>
 
-                        <thead class="bg-[#0A3323] text-white">
-                            <tr>
-                                <th class="p-4">No.</th>
-                                <th class="p-4">Jenis Konten</th>
-                                <th class="p-4">Konten yang Dilaporkan</th>
-                                <th class="p-4">Pelapor</th>
-                                <th class="p-4">Alasan</th>
-                                <th class="p-4">Keterangan</th>
-                                <th class="p-4">Status Laporan</th>
-                                <th class="p-4">Tanggal Laporan</th>
-                                <th class="p-4">Peninjau</th>
+                    <tbody>
+                        @foreach ($laporan as $index => $item)
+                            <tr class="border-b hover:bg-[#F7F4D5] align-top">
+                                <td class="p-4">{{ $index + 1 }}</td>
+
+                                <td class="p-4 font-semibold">
+                                    @if ($item->komentar_id_komentar)
+                                        Komentar
+                                    @elseif ($item->unggahan_id_unggahan)
+                                        Postingan
+                                    @else
+                                        Tidak diketahui
+                                    @endif
+                                </td>
+
+                                <td class="p-4 min-w-64">
+                                    @if ($item->komentar_id_komentar)
+                                        <p class="font-semibold">Postingan asal:</p>
+                                        <p>{{ $item->komentar->unggahan->judul ?? 'Postingan tidak ditemukan' }}</p>
+
+                                        <p class="font-semibold mt-3">Isi komentar:</p>
+                                        <p>{{ $item->komentar->isi_komentar ?? 'Komentar tidak ditemukan' }}</p>
+                                    @else
+                                        <p class="font-semibold">
+                                            {{ $item->unggahan->judul ?? 'Postingan tidak ditemukan' }}
+                                        </p>
+                                        <p class="text-gray-600 mt-1">
+                                            {{ \Illuminate\Support\Str::limit($item->unggahan->isi ?? '', 150) }}
+                                        </p>
+                                    @endif
+                                </td>
+
+                                <td class="p-4">
+                                    @if ($item->komentar_id_komentar)
+                                        {{ $item->komentar->pengguna->nama ?? 'Tidak diketahui' }}
+                                    @else
+                                        {{ $item->unggahan->pengguna->nama ?? 'Tidak diketahui' }}
+                                    @endif
+                                </td>
+
+                                <td class="p-4">
+                                    {{ $item->pelapor->nama ?? 'Tidak diketahui' }}
+                                </td>
+
+                                <td class="p-4">{{ $item->alasan }}</td>
+
+                                <td class="p-4">{{ $item->keterangan ?: '-' }}</td>
+
+                                <td class="p-4">
+                                    {{ ucfirst($item->status_laporan) }}
+                                </td>
+
+                                <td class="p-4 whitespace-nowrap">
+                                    {{ $item->dibuat_pada }}
+                                </td>
+
+                                <td class="p-4">
+                                    {{ $item->peninjau->nama ?? 'Belum ditinjau' }}
+                                </td>
+
+                                <td class="p-4 min-w-40">
+                                    @if ($item->status_laporan !== 'selesai')
+                                        @if ($item->komentar_id_komentar)
+                                            <form method="POST"
+                                                action="{{ route('admin.komentar.destroy', $item->komentar_id_komentar) }}"
+                                                onsubmit="return confirm('Yakin ingin menghapus komentar ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="w-full px-3 py-2 mb-2 rounded-lg bg-red-600 text-white hover:bg-red-700">
+                                                    Hapus Komentar
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form method="POST"
+                                                action="{{ route('admin.postingan.destroy', $item->unggahan_id_unggahan) }}"
+                                                onsubmit="return confirm('Yakin ingin menghapus postingan ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="w-full px-3 py-2 mb-2 rounded-lg bg-red-600 text-white hover:bg-red-700">
+                                                    Hapus Postingan
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <a href="{{ route('admin.laporan-konten.show', $item->id_laporan_konten) }}"
+                                            class="block text-center px-3 py-2 mb-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                                                Lihat Detail
+                                        </a>
+
+                                        <form method="POST"
+                                            action="{{ route('admin.laporan-konten.abaikan', $item->id_laporan_konten) }}"
+                                            onsubmit="return confirm('Abaikan laporan ini? Konten akan tetap tampil.')">
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit"
+                                                class="w-full px-3 py-2 rounded-lg bg-[#839958] text-white hover:opacity-90">
+                                                Abaikan Laporan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-gray-500">Sudah selesai ditinjau</span>
+                                    @endif
+                                </td>
                             </tr>
-                        </thead>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-                        <tbody>
-                            @foreach ($laporan as $index => $item)
-                                <tr class="border-b hover:bg-[#F7F4D5]">
-
-                                    <td class="p-4">
-                                        {{ $index + 1 }}
-                                    </td>
-
-                                    <td class="p-4 font-semibold">
-                                        @if ($item->unggahan_id_unggahan)
-                                            Postingan
-                                        @elseif ($item->komentar_id_komentar)
-                                            Komentar
-                                        @else
-                                            Tidak diketahui
-                                        @endif
-                                    </td>
-
-                                    <td class="p-4">
-                                        @if ($item->unggahan)
-                                            {{ $item->unggahan->judul }}
-                                        @elseif ($item->komentar)
-                                            {{ $item->komentar->isi_komentar }}
-                                        @else
-                                            Konten tidak ditemukan
-                                        @endif
-                                    </td>
-
-                                    <td class="p-4">
-                                        {{ $item->pelapor->nama ?? 'Tidak diketahui' }}
-                                    </td>
-
-                                    <td class="p-4">
-                                        {{ $item->alasan ?? '-' }}
-                                    </td>
-
-                                    <td class="p-4">
-                                        {{ $item->keterangan ?? '-' }}
-                                    </td>
-
-                                    <td class="p-4">
-                                        {{ $item->status_laporan ?? '-' }}
-                                    </td>
-
-                                    <td class="p-4">
-                                        {{ $item->dibuat_pada ?? '-' }}
-                                    </td>
-
-                                    <td class="p-4">
-                                        {{ $item->peninjau->nama ?? 'Belum ditinjau' }}
-                                    </td>
-
-                                </tr>
-                            @endforeach
-                        </tbody>
-
-                    </table>
-                </div>
 
             @endif
 

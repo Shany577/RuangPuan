@@ -49,7 +49,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <h4 class="font-bold">{{ $p->judul }}</h4>
                     <span class="text-xs px-3 py-1 rounded-full font-medium shrink-0
-                        {{ $p->status === 'disetujui' ? 'bg-green-100 text-green-800' : ($p->status === 'ditolak' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-800') }}">
+                        {{ $p->status === 'disetujui' ? 'bg-green-100 text-green-800' : ($p->status === 'ditolak' ? 'bg-red-100 text-red-700' : ($p->status === 'dihapus' ? 'bg-gray-200 text-gray-700' : 'bg-yellow-100 text-yellow-800')) }}"> 'bg-green-100 text-green-800' : ($p->status === 'ditolak' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-800') }}">
                         {{ ucfirst($p->status) }}
                     </span>
                 </div>

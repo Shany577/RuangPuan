@@ -10,6 +10,7 @@ use App\Http\Controllers\PostinganController;
 use App\Http\Controllers\PengajuanPostinganController;
 use App\Http\Controllers\GambarController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\KontenController;
 
 // Halaman Pengunjung
 Route::get('/', [VisitorController::class, 'index'])->name('home');
@@ -32,6 +33,10 @@ Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(functi
     Route::post('/postingan', [PostinganController::class, 'store'])->name('postingan.store');
     Route::get('/notifikasi', [PostinganController::class, 'notifikasi'])->name('notifikasi');
 
+    // Fitur Like
+    Route::post('/postingan/{id}/suka', [PostinganController::class, 'suka'])
+        ->name('suka');
+
     // Fitur Komentar
     Route::post('/postingan/{id}/komentar', [UserDashboardController::class, 'storeComment'])
         ->name('komentar.store');
@@ -48,9 +53,20 @@ Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(functi
     Route::view('/direktori-bantuan', 'pengguna.direktori-bantuan.index')
         ->name('direktori');
 
+    Route::get('/laporan-konten/cari', [KontenController::class, 'cariKonten'])
+    ->name('konten.cari');
+
     // Laporan Konten
-    Route::view('/laporan-konten', 'pengguna.laporan-konten.index')
+    Route::get('/laporan-konten', [KontenController::class, 'formLapor'])
         ->name('konten');
+    Route::post('/laporan-konten', [KontenController::class, 'kirimLaporan'])
+        ->name('konten.store');
+
+    // Hapus postingan & komentar milik sendiri
+    Route::delete('/postingan/{id}', [KontenController::class, 'hapusPostinganSaya'])
+        ->name('postingan.destroy');
+    Route::delete('/komentar/{id}', [KontenController::class, 'hapusKomentarSaya'])
+        ->name('komentar.destroy');
 });
 
 // Halaman Dashboard Admin
@@ -104,6 +120,16 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // Mengelola Laporan Konten
     Route::get('/laporan-konten', [AdminController::class, 'laporanKonten'])
         ->name('laporan-konten.index');
+    Route::get('/laporan-konten/{id}', [KontenController::class, 'detailLaporan'])
+        ->name('laporan-konten.show');
+
+    // Hapus konten & tutup laporan
+    Route::delete('/postingan/{id}', [KontenController::class, 'adminHapusPostingan'])
+        ->name('postingan.destroy');
+    Route::delete('/komentar/{id}', [KontenController::class, 'adminHapusKomentar'])
+        ->name('komentar.destroy');
+    Route::put('/laporan-konten/{id}/abaikan', [KontenController::class, 'abaikanLaporan'])
+        ->name('laporan-konten.abaikan');
 
     // Mengelola Laporan Kejadian
     Route::get('/laporan-kejadian', [AdminController::class, 'laporanKejadian'])
@@ -129,7 +155,13 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::delete('/direktori-bantuan/{id}', [AdminController::class, 'hapusDirektoriBantuan'])
         ->name('direktori-bantuan.destroy');
 
-    // Chat laporan kejadian (belum aktif, tampilannya belum dibuat)
+    // Ubah status / catatan / rujukan laporan kejadian
+        Route::put('/laporan-kejadian/{id}/status', [ChatController::class, 'ubahStatus'])
+            ->name('laporan-kejadian.status');
+    });
+
+// Chat laporan kejadian (pelapor & admin), lengkap dengan progres dan lampiran
+Route::middleware(['auth'])->group(function () {
     Route::get('/laporan-saya', [ChatController::class, 'laporanSaya'])->name('laporan-saya');
     Route::get('/laporan/{id}/chat', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/laporan/{id}/chat', [ChatController::class, 'kirim'])->name('chat.kirim');

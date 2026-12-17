@@ -67,7 +67,7 @@
 
     <div class="space-y-4">
         @forelse ($postingan as $post)
-            <article class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-[#839958] space-y-3">
+            <article id="post-{{ $post->id_unggahan }}" class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-[#839958] space-y-3 scroll-mt-4">
                 <div>
                     <h4 class="font-bold text-[#0A3323] text-base">{{ $post->judul }}</h4>
                     <p class="text-xs text-gray-500 mt-0.5">
@@ -78,9 +78,94 @@
                 </div>
                 <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{{ $post->isi }}</p>
                 @include('pengguna.partials.galeri', ['gambar' => $gambar[$post->id_unggahan] ?? collect()])
-                <div class="pt-3 border-t border-gray-100 text-xs text-right">
-                    <a href="{{ route('pengguna.konten') }}" class="text-[#D3968C] hover:underline font-semibold">Laporkan Konten</a>
+                                @php
+                    $milikSaya = (int) $post->pengguna_id_pengguna === (int) Auth::id();
+                    $sudahSuka = in_array($post->id_unggahan, $disukai);
+                    $jumlahSuka = $post->dukungan->count();
+                    $jumlahKomentar = $post->komentar->count();
+                @endphp
+
+                <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div class="flex items-center gap-4">
+                        <form method="POST" action="{{ route('pengguna.suka', $post->id_unggahan) }}">
+                            @csrf
+                            <button type="submit"
+                                class="font-semibold transition {{ $sudahSuka ? 'text-red-600' : 'text-[#839958] hover:text-[#0A3323]' }}">
+                                {{ $sudahSuka ? '♥' : '♡' }} Suka ({{ $jumlahSuka }})
+                            </button>
+                        </form>
+                        <span class="text-[#0A3323] font-semibold">💬 Komentar ({{ $jumlahKomentar }})</span>
+                    </div>
+                    @if ($milikSaya)
+                        <form method="POST" action="{{ route('pengguna.postingan.destroy', $post->id_unggahan) }}"
+                            onsubmit="return confirm('Hapus postingan ini?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="text-red-600 hover:underline font-semibold text-xs">Hapus Postingan</button>
+                        </form>
+                    @else
+                        <a href="{{ route('pengguna.konten', ['jenis' => 'postingan', 'id' => $post->id_unggahan]) }}" class="text-[#D3968C] hover:underline font-semibold text-xs">Laporkan Postingan</a>
+                    @endif
                 </div>
+
+                {{-- Daftar penyuka: hanya terlihat oleh pemilik postingan --}}
+                @if ($milikSaya)
+                    <details class="bg-[#F7F4D5]/60 rounded-xl p-3 text-xs">
+                        <summary class="cursor-pointer font-semibold text-[#0A3323]">
+                            Yang menyukai postingan ini ({{ $jumlahSuka }})
+                        </summary>
+                        <ul class="mt-2 space-y-1">
+                            @forelse ($post->dukungan as $d)
+                                <li class="bg-white px-3 py-2 rounded-lg flex justify-between gap-2">
+                                    <span class="font-medium">{{ $d->pengguna->nama ?? 'Pengguna' }}</span>
+                                    <span class="text-gray-400">{{ optional($d->dibuat_pada)->diffForHumans() }}</span>
+                                </li>
+                            @empty
+                                <li class="text-gray-500">Belum ada yang menyukai postingan ini.</li>
+                            @endforelse
+                        </ul>
+                    </details>
+                @endif
+
+                {{-- Komentar --}}
+                <details class="bg-[#F7F4D5]/60 rounded-xl p-3 text-xs" @if (session('komentar_dibuka') == $post->id_unggahan) open @endif>
+                    <summary class="cursor-pointer font-semibold text-[#0A3323]">
+                        Lihat komentar & tulis komentar ({{ $jumlahKomentar }})
+                    </summary>
+
+                    <div class="mt-3 space-y-2">
+                        @forelse ($post->komentar as $k)
+                            <div class="bg-white px-3 py-2 rounded-lg">
+                                <p class="flex justify-between gap-2">
+                                    <span class="font-semibold text-[#0A3323]">{{ $k->pengguna->nama ?? 'Pengguna' }}</span>
+                                    <span class="text-gray-400">{{ optional($k->dibuat_pada)->diffForHumans() }}</span>
+                                </p>
+                                <div class="flex justify-end mt-1">
+                                    @if ((int) $k->pengguna_id_pengguna === (int) Auth::id())
+                                        <form method="POST" action="{{ route('pengguna.komentar.destroy', $k->id_komentar) }}"
+                                            onsubmit="return confirm('Hapus komentar ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('pengguna.konten', ['jenis' => 'komentar', 'id' => $k->id_komentar]) }}" class="text-[#D3968C] hover:underline">Laporkan</a>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-gray-500">Belum ada komentar. Jadilah yang pertama memberi dukungan.</p>
+                        @endforelse
+                    </div>
+
+                    <form method="POST" action="{{ route('pengguna.komentar.store', $post->id_unggahan) }}" class="flex gap-2 mt-3">
+                        @csrf
+                        <input type="text" name="isi_komentar" required maxlength="1000" placeholder="Tulis komentar dukungan..."
+                            class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-[#839958]">
+                        <button type="submit"
+                            class="px-3 py-1.5 rounded-lg bg-[#839958] text-white text-xs font-semibold hover:bg-[#0A3323] transition">
+                            Kirim
+                        </button>
+                    </form>
+                </details>
             </article>
         @empty
             <div class="bg-white p-8 rounded-2xl text-center text-sm text-gray-500 shadow-sm">

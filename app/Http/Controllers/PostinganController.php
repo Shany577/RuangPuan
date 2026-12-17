@@ -11,13 +11,23 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\DukunganUnggahan;
 
 class PostinganController extends Controller
 {
     // Beranda: hanya postingan yang sudah disetujui admin
     public function beranda(Request $request)
     {
-        $postingan = Unggahan::with(['pengguna', 'kategori'])
+        $postingan = Unggahan::with([
+        'pengguna',
+        'kategori',
+        'komentar' => fn ($q) => $q->where('status_moderasi', 'tampil')->orderBy('dibuat_pada'),
+        'komentar.pengguna',
+        'dukungan' => fn ($q) => $q->orderByDesc('dibuat_pada'),
+        'dukungan.pengguna',
+    ])
+    ->where('status_moderasi', 'tampil')
+
             ->where('status_moderasi', 'tampil')
             ->when($request->kategori, fn ($q, $k) => $q->where('kategori_id_kategori1', $k))
             ->when($request->q, fn ($q, $kata) => $q->where(function ($w) use ($kata) {
@@ -32,9 +42,15 @@ class PostinganController extends Controller
             ->get()
             ->groupBy('unggahan_id');
 
+        $disukai = DukunganUnggahan::where('pengguna_id_pengguna', Auth::id())
+            ->whereIn('unggahan_id_unggahan', $postingan->pluck('id_unggahan'))
+            ->pluck('unggahan_id_unggahan')
+            ->all();
+
         return view('pengguna.dashboard', [
             'postingan' => $postingan,
             'gambar' => $gambar,
+            'disukai' => $disukai,
             'kategori' => Kategori::orderBy('nama_kategori')->get(),
             'total' => Unggahan::where('status_moderasi', 'tampil')->count(),
             'milik' => Unggahan::where('status_moderasi', 'tampil')->where('pengguna_id_pengguna', Auth::id())->count(),
@@ -110,6 +126,45 @@ class PostinganController extends Controller
 
         return redirect()->route('pengguna.postingan')
             ->with('success', 'Postingan terkirim dan menunggu persetujuan admin.');
+    }
+
+    public function suka($id)
+    {
+        $unggahan = Unggahan::where('id_unggahan', $id)
+            ->where('status_moderasi', 'tampil')
+            ->firstOrFail();
+
+        $baruSuka = DB::transaction(function () use ($unggahan) {
+            Unggahan::where('id_unggahan', $unggahan->id_unggahan)->lockForUpdate()->first();
+
+            $sudah = DukunganUnggahan::where('unggahan_id_unggahan', $unggahan->id_unggahan)
+                ->where('pengguna_id_pengguna', Auth::id());
+
+            if ($sudah->exists()) {
+                $sudah->delete();
+                return false;
+            }
+
+            DukunganUnggahan::create([
+                'dibuat_pada' => now(),
+                'unggahan_id_unggahan' => $unggahan->id_unggahan,
+                'unggahan_pengguna_id_pengguna' => $unggahan->pengguna_id_pengguna,
+                'pengguna_id_pengguna' => Auth::id(),
+            ]);
+
+            return true;
+        });
+
+        if ($baruSuka && (int) $unggahan->pengguna_id_pengguna !== (int) Auth::id()) {
+            DB::table('notifikasi')->insert([
+                'pengguna_id' => $unggahan->pengguna_id_pengguna,
+                'judul' => 'Postingan kamu disukai',
+                'isi' => (Auth::user()->nama ?? 'Seseorang') . ' menyukai postingan "' . $unggahan->judul . '".',
+                'dibuat_pada' => now(),
+            ]);
+        }
+
+        return redirect(url()->previous() . '#post-' . $unggahan->id_unggahan);
     }
 
     // Kecilkan, putar sesuai arah foto, dan simpan ulang sebagai JPEG.

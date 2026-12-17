@@ -93,6 +93,7 @@
                                     <th class="p-4">Status Laporan</th>
                                     <th class="p-4">Catatan Admin</th>
                                     <th class="p-4">Tanggal Dibuat</th>
+                                    <th class="p-4 text-center">Aksi</th>
                                 </tr>
                             </thead>
 
@@ -122,7 +123,7 @@
                                         </td>
 
                                         <td class="p-4">
-                                            {{ $item->direktoriBantuan->nama_bantuan ?? '-' }}
+                                            {{ $item->direktoriBantuan->nama_lembaga ?? '-' }}
                                         </td>
 
                                         <td class="p-4">
@@ -135,6 +136,13 @@
 
                                         <td class="p-4">
                                             {{ $item->dibuat_pada?->format('d-m-Y H:i') ?? '-' }}
+                                        </td>
+
+                                        <td class="p-4 text-center">
+                                            <a href="{{ route('chat.show', $item->id_laporan_kejadian) }}"
+                                            class="inline-block bg-[#0A3323] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#839958] whitespace-nowrap">
+                                                Buka Chat
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach
