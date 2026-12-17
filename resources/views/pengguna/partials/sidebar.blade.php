@@ -16,7 +16,7 @@
                     Beranda Komunitas
                 </a>
                 <a href="{{ route('pengguna.postingan') }}#buat"
-                    class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.postingan') && '#buat' === '' ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">
                     + Buat Postingan
                 </a>
                 <a href="{{ route('pengguna.postingan') }}"
@@ -34,6 +34,14 @@
                 <a href="{{ route('pengguna.kejadian') }}"
                     class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.kejadian') && '' === '' ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                     Laporkan Kejadian
+                </a>
+                <a href="{{ route('pengguna.notifikasi') }}"
+                    class="flex items-center justify-between px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.notifikasi') ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
+                    <span>Notifikasi</span>
+                    @php($belumDibaca = \Illuminate\Support\Facades\DB::table('notifikasi')->where('pengguna_id', Auth::id())->where('sudah_dibaca', 0)->count())
+                    @if ($belumDibaca > 0)
+                        <span class="text-[11px] bg-[#D3968C] text-[#0A3323] font-bold px-2 py-0.5 rounded-full">{{ $belumDibaca }}</span>
+                    @endif
                 </a>
                 @if (Route::has('laporan-saya'))
                     <a href="{{ route('laporan-saya') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">

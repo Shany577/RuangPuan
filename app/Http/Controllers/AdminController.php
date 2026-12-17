@@ -98,7 +98,16 @@ class AdminController extends Controller
             ->orderBy('dibuat_pada', 'desc')
             ->get();
 
-        return view('admin.postingan.index', compact('postingan'));
+        $pengajuan = \Illuminate\Support\Facades\DB::table('pengajuan_postingan')
+            ->join('pengguna', 'pengguna.id_pengguna', '=', 'pengajuan_postingan.pengguna_id')
+            ->where('pengajuan_postingan.status', 'menunggu')
+            ->select('pengajuan_postingan.*', 'pengguna.nama')
+            ->orderBy('pengajuan_postingan.dibuat_pada')
+            ->get();
+
+        $kategori = \App\Models\Kategori::orderBy('nama_kategori')->get();
+
+        return view('admin.postingan.index', compact('postingan', 'pengajuan', 'kategori'));
     }
 
     // Menampilkan daftar laporan konten
@@ -107,11 +116,13 @@ class AdminController extends Controller
         $this->pastikanAdmin();
 
         $laporan = LaporanKonten::with([
-            'unggahan',
-            'komentar',
+            'unggahan.pengguna',
+            'komentar.pengguna',
+            'komentar.unggahan',
             'pelapor',
             'peninjau'
         ])
+        ->where('status_laporan', '!=', 'selesai')
         ->orderBy('dibuat_pada', 'desc')
         ->get();
 
@@ -128,6 +139,7 @@ class AdminController extends Controller
             'peninjau',
             'direktoriBantuan'
         ])
+        ->where('status_laporan', '!=', 'selesai')
         ->orderBy('dibuat_pada', 'desc')
         ->get();
 
@@ -140,12 +152,20 @@ class AdminController extends Controller
         $this->pastikanAdmin();
 
         $kejadian = LaporanKejadian::with('pelapor')
+            ->where('status_laporan', 'selesai')
             ->orderBy('dibuat_pada', 'desc')
             ->get();
 
-        $konten = LaporanKonten::with(['unggahan', 'komentar', 'pelapor'])
-            ->orderBy('dibuat_pada', 'desc')
-            ->get();
+        $konten = LaporanKonten::with([
+            'unggahan.pengguna',
+            'komentar.pengguna',
+            'komentar.unggahan',
+            'pelapor',
+            'peninjau'
+        ])
+        ->where('status_laporan', 'selesai')
+        ->orderBy('ditinjau_pada', 'desc')
+        ->get();
 
         return view('admin.riwayat-laporan.index', compact('kejadian', 'konten'));
     }

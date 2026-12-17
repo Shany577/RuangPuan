@@ -9,6 +9,8 @@ use App\Models\DirektoriBantuan;
 use App\Models\LaporanKejadian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class UserDashboardController extends Controller
 {
@@ -108,7 +110,7 @@ class UserDashboardController extends Controller
             ->where('status_moderasi', 'tampil')
             ->firstOrFail();
 
-        Komentar::create([
+        $komentar = Komentar::create([
             'isi_komentar' => $validated['isi_komentar'],
             'status_moderasi' => 'tampil',
             'dibuat_pada' => now(),
@@ -118,16 +120,26 @@ class UserDashboardController extends Controller
             'pengguna_id_pengguna' => Auth::id(),
         ]);
 
-        return redirect()
-            ->route('pengguna.dashboard')
-            ->with('success', 'Komentar berhasil ditambahkan!');
+        if ((int) $unggahan->pengguna_id_pengguna !== (int) Auth::id()) {
+            DB::table('notifikasi')->insert([
+                'pengguna_id' => $unggahan->pengguna_id_pengguna,
+                'judul' => 'Komentar baru',
+                'isi' => (Auth::user()->nama ?? 'Seseorang') . ' mengomentari postingan "' . $unggahan->judul . '": '
+                    . Str::limit($komentar->isi_komentar, 120),
+                'dibuat_pada' => now(),
+            ]);
+        }
+
+        return redirect(url()->previous() . '#post-' . $unggahan->id_unggahan)
+            ->with('success', 'Komentar berhasil ditambahkan!')
+            ->with('komentar_dibuka', $unggahan->id_unggahan);
     }
 
     // ==========================================
     // FITUR LAPORAN KEJADIAN PENGGUNA
     // ==========================================
 
-    // Menyimpan laporan kejadian
+        // Menyimpan laporan kejadian (bisa langsung beserta berkas bukti)
     public function storeLaporanKejadian(Request $request)
     {
         $validated = $request->validate([
@@ -135,9 +147,11 @@ class UserDashboardController extends Controller
             'kronologi' => 'required|string',
             'tanggal_kejadian' => 'nullable|date',
             'tingkat_urgensi' => 'nullable|in:rendah,sedang,tinggi',
+            'berkas' => 'nullable|array|max:5',
+            'berkas.*' => ChatController::ATURAN_BERKAS,
         ]);
 
-        LaporanKejadian::create([
+        $laporan = LaporanKejadian::create([
             'jenis_kegiatan' => $validated['jenis_kegiatan'] ?? null,
             'kronologi' => $validated['kronologi'],
             'tanggal_kejadian' => $validated['tanggal_kejadian'] ?? null,
@@ -153,8 +167,21 @@ class UserDashboardController extends Controller
             'direktori_bantuan_id_bantuan' => null,
         ]);
 
+        // Berkas bukti awal masuk ke percakapan sebagai pesan pertama pelapor
+        foreach ($request->file('berkas', []) as $berkas) {
+            DB::table('pesan_laporan')->insert([
+                'id_laporan' => $laporan->id_laporan_kejadian,
+                'id_pengirim' => Auth::id(),
+                'isi' => null,
+                // disimpan di folder privat, tidak bisa dibuka lewat URL langsung
+                'file_path' => $berkas->store('bukti', 'local'),
+                'file_nama' => $berkas->getClientOriginalName(),
+                'dibuat_pada' => now(),
+            ]);
+        }
+
         return redirect()
-            ->route('pengguna.dashboard')
-            ->with('success', 'Laporan kejadian berhasil dikirim.');
+            ->route('chat.show', $laporan->id_laporan_kejadian)
+            ->with('success', 'Laporan kejadian berhasil dikirim. Kamu bisa memantau progres dan berkomunikasi dengan admin di sini.');
     }
 }
