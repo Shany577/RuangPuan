@@ -58,6 +58,12 @@ class PostinganController extends Controller
         ]);
     }
 
+    // Halaman formulir buat postingan
+    public function buat()
+    {
+        return view('pengguna.postingan.buat');
+    }
+
     // Halaman buat postingan + status pengajuan milik sendiri
     public function saya()
     {

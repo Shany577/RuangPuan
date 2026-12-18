@@ -15,12 +15,12 @@
                     class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.dashboard') && '' === '' ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                     Beranda Komunitas
                 </a>
-                <a href="{{ route('pengguna.postingan') }}#buat"
-                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">
+                <a href="{{ route('pengguna.postingan.buat') }}"
+                    class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.postingan.buat') ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                     + Buat Postingan
                 </a>
                 <a href="{{ route('pengguna.postingan') }}"
-                    class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.postingan') && '' === '' ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
+                    class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.postingan') ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                     Postingan Saya
                 </a>
                 <a href="{{ route('pengguna.direktori') }}"
@@ -31,10 +31,11 @@
                     class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.konten') && '' === '' ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                     Laporkan Konten
                 </a>
-                <a href="{{ route('pengguna.kejadian') }}"
-                    class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.kejadian') && '' === '' ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
-                    Laporkan Kejadian
-                </a>
+                @if (Route::has('laporan-saya'))
+                    <a href="{{ route('laporan-saya') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">
+                        Laporan Saya
+                    </a>
+                @endif
                 <a href="{{ route('pengguna.notifikasi') }}"
                     class="flex items-center justify-between px-4 py-2.5 rounded-xl {{ request()->routeIs('pengguna.notifikasi') ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                     <span>Notifikasi</span>
@@ -43,11 +44,6 @@
                         <span class="text-[11px] bg-[#D3968C] text-[#0A3323] font-bold px-2 py-0.5 rounded-full">{{ $belumDibaca }}</span>
                     @endif
                 </a>
-                @if (Route::has('laporan-saya'))
-                    <a href="{{ route('laporan-saya') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">
-                        Laporan Saya
-                    </a>
-                @endif
             </nav>
         </div>
 
@@ -66,3 +62,23 @@
             </form>
         </div>
     </aside>
+    <script>
+    (function () {
+        const buat = document.getElementById('menu-buat');
+        const saya = document.getElementById('menu-saya');
+        if (!buat || !saya) return;
+
+        const aktif = ['bg-[#839958]', 'text-white', 'font-semibold'];
+
+        function atur() {
+            const dibuat = location.hash === '#buat';
+            if (!saya.classList.contains('bg-[#839958]') && !dibuat) return;
+            buat.classList.remove(...aktif);
+            saya.classList.remove(...aktif);
+            (dibuat ? buat : saya).classList.add(...aktif);
+        }
+
+        atur();
+        window.addEventListener('hashchange', atur);
+    })();
+</script>

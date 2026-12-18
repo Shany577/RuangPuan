@@ -33,17 +33,13 @@
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Kelola Postingan
                 </a>
-                <a href="{{ route('admin.laporan-konten.index') }}"
-                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
-                    Tinjau Laporan Konten
-                </a>
-                <a href="{{ route('admin.laporan-kejadian.index') }}"
-                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
-                    Tinjau Laporan Kejadian
-                </a>
                 <a href="{{ route('admin.direktori-bantuan.index') }}"
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Kelola Direktori Bantuan
+                </a>
+                <a href="{{ route('admin.laporan-konten.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Tinjau Laporan Konten
                 </a>
                 <a href="{{ route('admin.riwayat-laporan.index') }}"
                     class="block px-4 py-2.5 rounded-xl bg-[#839958] text-white font-semibold">
@@ -62,40 +58,6 @@
 
     <main class="flex-1 min-w-0 p-8 space-y-6">
     <h2 class="text-2xl font-bold">Riwayat Laporan</h2>
-
-    <section class="bg-white rounded-xl shadow-md p-6 overflow-x-auto">
-        <h3 class="text-lg font-bold mb-4">Laporan Kejadian ({{ $kejadian->count() }})</h3>
-        <table class="w-full text-sm text-left">
-            <thead class="bg-[#0A3323] text-white">
-                <tr>
-                    <th class="p-4">No</th>
-                    <th class="p-4">Pelapor</th>
-                    <th class="p-4">Jenis Kejadian</th>
-                    <th class="p-4">Kronologi</th>
-                    <th class="p-4">Tanggal Kejadian</th>
-                    <th class="p-4">Dilaporkan</th>
-                    <th class="p-4">Status</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse ($kejadian as $item)
-                    <tr class="hover:bg-[#F7F4D5] align-top">
-                        <td class="p-4">{{ $loop->iteration }}</td>
-                        <td class="p-4 font-semibold">{{ $item->pelapor->nama ?? 'Tidak diketahui' }}</td>
-                        <td class="p-4">{{ $item->jenis_kegiatan ?? '-' }}</td>
-                        <td class="p-4">{{ $item->kronologi ?? '-' }}</td>
-                        <td class="p-4">{{ $item->tanggal_kejadian?->format('d/m/Y') ?? '-' }}</td>
-                        <td class="p-4">{{ $item->dibuat_pada?->format('d/m/Y H:i') ?? '-' }}</td>
-                        <td class="p-4">{{ ucfirst($item->status_laporan ?? '-') }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="p-8 text-center text-gray-500">Belum ada laporan kejadian.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </section>
 
     <section class="bg-white rounded-xl shadow-md p-6 overflow-x-auto">
         <h3 class="text-lg font-bold mb-4">Laporan Postingan &amp; Komentar ({{ $konten->count() }})</h3>

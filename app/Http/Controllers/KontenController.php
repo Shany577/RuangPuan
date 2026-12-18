@@ -201,9 +201,21 @@ class KontenController extends Controller
         $this->pastikanAdmin();
 
         $unggahan = Unggahan::where('status_moderasi', 'tampil')->findOrFail($id);
+
+        // ambil alasan laporan SEBELUM laporan ditutup
+        $alasan = $this->alasanLaporan(
+            LaporanKonten::where('unggahan_id_unggahan', $unggahan->id_unggahan)
+                ->whereNull('komentar_id_komentar')
+        );
+
         $this->sembunyikanPostingan($unggahan);
-        $this->beriTahu($unggahan->pengguna_id_pengguna, 'Postingan dihapus admin',
-            'Postingan "' . $unggahan->judul . '" dihapus oleh admin.');
+
+        $this->beriTahu(
+            $unggahan->pengguna_id_pengguna,
+            'Postingan kamu dihapus admin',
+            'Postingan "' . Str::limit($unggahan->judul, 50) . '" dihapus karena melanggar aturan komunitas'
+                . ($alasan ? ' (alasan laporan: ' . $alasan . ')' : '') . '.'
+        );
 
         return back()->with('success', 'Postingan berhasil dihapus.');
     }
@@ -213,9 +225,19 @@ class KontenController extends Controller
         $this->pastikanAdmin();
 
         $komentar = Komentar::where('status_moderasi', 'tampil')->findOrFail($id);
+
+        $alasan = $this->alasanLaporan(
+            LaporanKonten::where('komentar_id_komentar', $komentar->id_komentar)
+        );
+
         $this->sembunyikanKomentar($komentar);
-        $this->beriTahu($komentar->pengguna_id_pengguna, 'Komentar dihapus admin',
-            'Komentar kamu "' . Str::limit($komentar->isi_komentar, 100) . '" dihapus oleh admin.');
+
+        $this->beriTahu(
+            $komentar->pengguna_id_pengguna,
+            'Komentar kamu dihapus admin',
+            'Komentar kamu "' . Str::limit($komentar->isi_komentar, 50) . '" dihapus karena melanggar aturan komunitas'
+                . ($alasan ? ' (alasan laporan: ' . $alasan . ')' : '') . '.'
+        );
 
         return back()->with('success', 'Komentar berhasil dihapus.');
     }
@@ -246,6 +268,12 @@ class KontenController extends Controller
         });
 
         return back()->with('success', 'Laporan ditutup dan pelapor telah diberi notifikasi.');
+    }
+
+    private function alasanLaporan($query): string
+    {
+        return $query->where('status_laporan', '!=', 'selesai')
+            ->pluck('alasan')->filter()->unique()->implode('; ');
     }
 
     // ---------- Bantuan ----------

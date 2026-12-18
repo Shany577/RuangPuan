@@ -5,7 +5,7 @@
 @section('content')
     <h2 class="text-2xl font-bold">Notifikasi</h2>
 
-    <div class="space-y-3 max-w-2xl">
+    <div class="space-y-3">
         @forelse ($notifikasi as $n)
             <div class="bg-white rounded-2xl shadow-sm p-5 {{ $n->sudah_dibaca ? '' : 'border-l-4 border-[#839958]' }}">
                 <p class="font-bold">{{ $n->judul }}</p>

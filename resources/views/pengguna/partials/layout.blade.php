@@ -10,7 +10,7 @@
 
     @include('pengguna.partials.sidebar')
 
-    <main class="flex-1 p-5 md:p-8 space-y-6 max-w-6xl w-full mx-auto">
+    <main class="flex-1 min-w-0 p-8 flex flex-col gap-6">
         <div id="toast-banner" class="hidden bg-[#0A3323] text-[#F7F4D5] px-4 py-3 rounded-xl text-sm">
             <span id="toast-message"></span>
         </div>

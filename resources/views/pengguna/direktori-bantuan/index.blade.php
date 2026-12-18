@@ -31,16 +31,6 @@
                         Lihat Detail Layanan
                     </button>
                 </div>
-
-                <div class="p-4 rounded-xl bg-[#F7F4D5]/70 border border-[#D3968C] space-y-2">
-                    <span class="text-[11px] font-semibold bg-[#D3968C] text-[#0A3323] px-2.5 py-0.5 rounded-full">Darurat</span>
-                    <h4 class="font-bold text-[#0A3323]">Saluran Respons Cepat</h4>
-                    <p class="text-xs text-gray-600">Akses cepat informasi darurat saat kamu membutuhkan bantuan segera.</p>
-                    <button type="button" onclick="location.href='{{ route('pengguna.kejadian') }}'"
-                        class="text-xs font-semibold text-[#0A3323] underline">
-                        Laporkan Kejadian Sekarang
-                    </button>
-                </div>
             </div>
         </section>
 @endsection

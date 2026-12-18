@@ -7,9 +7,9 @@
             style="scrollbar-width: none; -ms-overflow-style: none;">
             @foreach ($gambar as $g)
                 <a href="{{ route('gambar', $g->id_gambar) }}" target="_blank"
-                    class="snap-center shrink-0 {{ $jumlah > 1 ? 'w-[88%]' : 'w-full' }}">
+                    class="snap-center shrink-0 flex items-center justify-center bg-gray-100 rounded-xl {{ $jumlah > 1 ? 'w-[88%]' : 'w-full' }}">
                     <img src="{{ route('gambar', $g->id_gambar) }}" loading="lazy" alt="Gambar postingan"
-                        class="w-full h-72 md:h-96 object-cover rounded-xl bg-gray-100">
+                        class="max-h-[32rem] w-auto max-w-full object-contain rounded-xl">
                 </a>
             @endforeach
         </div>

@@ -3,7 +3,7 @@
 @section('title', 'Laporkan Konten')
 
 @section('content')
-<div class="bg-white rounded-2xl shadow-sm p-6 max-w-2xl space-y-4">
+<div class="bg-white rounded-2xl shadow-md p-6 space-y-4">
     <h2 class="text-xl font-bold">Laporkan Konten</h2>
 
     <form method="POST" action="{{ route('pengguna.konten.store') }}" class="space-y-4 text-sm">
@@ -206,4 +206,3 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endpush
-```

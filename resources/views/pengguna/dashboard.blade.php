@@ -12,14 +12,11 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
-            <a href="{{ route('pengguna.postingan') }}"
+            <a href="{{ route('pengguna.postingan.buat') }}"
                 class="bg-[#839958] hover:bg-[#0A3323] text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
                 + Buat Postingan
             </a>
-            <a href="{{ route('pengguna.kejadian') }}"
-                class="bg-[#D3968C] hover:bg-[#0A3323] text-[#0A3323] hover:text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
-                Lapor Kejadian
-            </a>
+            
         </div>
     </div>
 

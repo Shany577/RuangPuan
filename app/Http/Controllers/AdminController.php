@@ -151,11 +151,6 @@ class AdminController extends Controller
     {
         $this->pastikanAdmin();
 
-        $kejadian = LaporanKejadian::with('pelapor')
-            ->where('status_laporan', 'selesai')
-            ->orderBy('dibuat_pada', 'desc')
-            ->get();
-
         $konten = LaporanKonten::with([
             'unggahan.pengguna',
             'komentar.pengguna',
@@ -167,7 +162,7 @@ class AdminController extends Controller
         ->orderBy('ditinjau_pada', 'desc')
         ->get();
 
-        return view('admin.riwayat-laporan.index', compact('kejadian', 'konten'));
+        return view('admin.riwayat-laporan.index', compact('konten'));
     }
 
     // Menampilkan daftar direktori bantuan
@@ -264,12 +259,9 @@ class AdminController extends Controller
 
         $jumlahLaporanKonten = LaporanKonten::count();
 
-        $jumlahLaporanKejadian = LaporanKejadian::count();
-
         return view('admin.dashboard', compact(
             'jumlahPendaftaran',
-            'jumlahLaporanKonten',
-            'jumlahLaporanKejadian'
+            'jumlahLaporanKonten'
         ));
     }
 }
