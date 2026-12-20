@@ -32,6 +32,10 @@
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Kelola Postingan
                 </a>
+                <a href="{{ route('admin.komentar.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Daftar Komentar
+                </a>
                 <a href="{{ route('admin.direktori-bantuan.index') }}"
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Kelola Direktori Bantuan

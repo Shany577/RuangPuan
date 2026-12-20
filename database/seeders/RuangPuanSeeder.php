@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Kategori;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -32,11 +33,20 @@ class RuangPuanSeeder extends Seeder
             ],
         ];
 
+        $kategoriYangAda = Kategori::orderBy('id_kategori')->get();
+
         foreach ($kategori as $item) {
-            DB::table('kategori')->updateOrInsert(
-                ['nama_kategori' => $item['nama_kategori']],
-                ['deskripsi' => $item['deskripsi']]
+            $nama = Kategori::namaTernormalisasi($item['nama_kategori']);
+            $yangAda = $kategoriYangAda->first(
+                fn ($kategori) => Kategori::namaTernormalisasi($kategori->nama_kategori) === $nama
             );
+
+            if ($yangAda) {
+                DB::table('kategori')->where('id_kategori', $yangAda->id_kategori)
+                    ->update(['deskripsi' => $item['deskripsi']]);
+            } else {
+                Kategori::create($item);
+            }
         }
     }
 }

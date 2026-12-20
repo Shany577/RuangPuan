@@ -18,6 +18,15 @@ class PostinganController extends Controller
     // Beranda: hanya postingan yang sudah disetujui admin
     public function beranda(Request $request)
     {
+        $semuaKategori = Kategori::orderBy('nama_kategori')->orderBy('id_kategori')->get();
+        $kelompokKategori = $semuaKategori->groupBy(
+            fn ($kategori) => Kategori::namaTernormalisasi($kategori->nama_kategori)
+        );
+        $kategori = $kelompokKategori->map(fn ($kelompok) => $kelompok->first())->values();
+        $pilihan = $request->filled('kategori') ? $semuaKategori->firstWhere('id_kategori', $request->query('kategori')) : null;
+        $kelompokTerpilih = $pilihan ? $kelompokKategori->get(Kategori::namaTernormalisasi($pilihan->nama_kategori)) : collect();
+        $kategoriAktif = $kelompokTerpilih->first()?->id_kategori;
+
         $postingan = Unggahan::with([
         'pengguna',
         'kategori',
@@ -29,7 +38,7 @@ class PostinganController extends Controller
     ->where('status_moderasi', 'tampil')
 
             ->where('status_moderasi', 'tampil')
-            ->when($request->kategori, fn ($q, $k) => $q->where('kategori_id_kategori1', $k))
+            ->when($request->filled('kategori'), fn ($q) => $q->whereIn('kategori_id_kategori1', $kelompokTerpilih->pluck('id_kategori')))
             ->when($request->q, fn ($q, $kata) => $q->where(function ($w) use ($kata) {
                 $w->where('judul', 'like', "%{$kata}%")->orWhere('isi', 'like', "%{$kata}%");
             }))
@@ -51,7 +60,8 @@ class PostinganController extends Controller
             'postingan' => $postingan,
             'gambar' => $gambar,
             'disukai' => $disukai,
-            'kategori' => Kategori::orderBy('nama_kategori')->get(),
+            'kategori' => $kategori,
+            'kategoriAktif' => $kategoriAktif,
             'total' => Unggahan::where('status_moderasi', 'tampil')->count(),
             'milik' => Unggahan::where('status_moderasi', 'tampil')->where('pengguna_id_pengguna', Auth::id())->count(),
             'layanan' => DirektoriBantuan::where('status', 'aktif')->count(),

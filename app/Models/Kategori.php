@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Kategori extends Model
 {
@@ -16,4 +17,9 @@ class Kategori extends Model
         'nama_kategori',
         'deskripsi',
     ];
+
+    public static function namaTernormalisasi(string $nama): string
+    {
+        return Str::lower(Str::squish($nama));
+    }
 }

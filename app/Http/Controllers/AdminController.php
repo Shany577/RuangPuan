@@ -110,6 +110,17 @@ class AdminController extends Controller
         return view('admin.postingan.index', compact('postingan', 'pengajuan', 'kategori'));
     }
 
+    public function komentar()
+    {
+        $this->pastikanAdmin();
+
+        $komentar = Komentar::with(['pengguna', 'unggahan'])
+            ->orderByDesc('dibuat_pada')
+            ->get();
+
+        return view('admin.komentar.index', compact('komentar'));
+    }
+
     // Menampilkan daftar laporan konten
     public function laporanKonten()
     {
@@ -180,16 +191,7 @@ class AdminController extends Controller
     {
         $this->pastikanAdmin();
 
-        $request->validate([
-            'nama_lembaga' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-            'kontak' => 'nullable|string|max:255',
-            'alamat' => 'nullable|string',
-            'tautan' => 'nullable|url|max:255',
-            'status' => 'required|string|max:50',
-        ]);
-
-        DirektoriBantuan::create($request->all());
+        DirektoriBantuan::create($this->validasiDirektoriBantuan($request));
 
         return redirect()
             ->route('admin.direktori-bantuan.index')
@@ -211,25 +213,8 @@ class AdminController extends Controller
     {
         $this->pastikanAdmin();
 
-        $request->validate([
-            'nama_lembaga' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-            'kontak' => 'nullable|string|max:255',
-            'alamat' => 'nullable|string',
-            'tautan' => 'nullable|url|max:255',
-            'status' => 'required|string|max:50',
-        ]);
-
         $bantuan = DirektoriBantuan::findOrFail($id);
-
-        $bantuan->update($request->only([
-            'nama_lembaga',
-            'deskripsi',
-            'kontak',
-            'alamat',
-            'tautan',
-            'status',
-        ]));
+        $bantuan->update($this->validasiDirektoriBantuan($request));
 
         return redirect()
             ->route('admin.direktori-bantuan.index')
@@ -246,6 +231,18 @@ class AdminController extends Controller
 
         return redirect()->route('admin.direktori-bantuan.index')
             ->with('success', 'Data direktori bantuan berhasil dihapus.');
+    }
+
+    private function validasiDirektoriBantuan(Request $request): array
+    {
+        return $request->validate([
+            'nama_lembaga' => ['required', 'string', 'max:100'],
+            'deskripsi' => ['nullable', 'string'],
+            'kontak' => ['nullable', 'string', 'max:20'],
+            'alamat' => ['nullable', 'string'],
+            'tautan' => ['nullable', 'url', 'max:255'],
+            'status' => ['required', Rule::in(['aktif', 'non aktif'])],
+        ]);
     }
 
     // Dashboard utama admin

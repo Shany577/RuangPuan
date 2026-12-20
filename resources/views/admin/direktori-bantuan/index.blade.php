@@ -87,14 +87,14 @@
             <div>
                 <label class="block mb-1 font-medium">Nama Lembaga</label>
                 <input type="text" name="nama_lembaga"
-                    value="{{ old('nama_lembaga') }}"
+                    value="{{ old('nama_lembaga') }}" maxlength="100"
                     class="w-full border rounded-lg p-2" required>
             </div>
 
             <div>
                 <label class="block mb-1 font-medium">Kontak</label>
                 <input type="text" name="kontak"
-                    value="{{ old('kontak') }}"
+                    value="{{ old('kontak') }}" maxlength="20"
                     class="w-full border rounded-lg p-2">
             </div>
 
@@ -116,8 +116,8 @@
                 <label class="block mb-1 font-medium">Status</label>
                 <select name="status" class="w-full border rounded-lg p-2" required>
                     <option value="">Pilih Status</option>
-                    <option value="Aktif">Aktif</option>
-                    <option value="Tidak Aktif">Tidak Aktif</option>
+                    <option value="aktif" {{ old('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                    <option value="non aktif" {{ old('status') === 'non aktif' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
             </div>
 

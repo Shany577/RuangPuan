@@ -14,6 +14,15 @@ use Illuminate\Support\Str;
 
 class UserDashboardController extends Controller
 {
+    public function direktoriBantuan()
+    {
+        $layanan = DirektoriBantuan::where('status', 'aktif')
+            ->orderBy('nama_lembaga')
+            ->get();
+
+        return view('pengguna.direktori-bantuan.index', compact('layanan'));
+    }
+
     // Menampilkan dashboard dan seluruh postingan
     public function index()
     {

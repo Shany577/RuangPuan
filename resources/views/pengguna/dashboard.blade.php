@@ -44,7 +44,7 @@
             </a>
             @foreach ($kategori as $k)
                 <a href="{{ route('pengguna.dashboard', ['kategori' => $k->id_kategori, 'q' => request('q')]) }}"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ request('kategori') == $k->id_kategori ? 'bg-[#0A3323] text-white' : 'bg-[#F7F4D5] text-[#0A3323] hover:bg-[#839958]/30' }}">
+                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold {{ $kategoriAktif == $k->id_kategori ? 'bg-[#0A3323] text-white' : 'bg-[#F7F4D5] text-[#0A3323] hover:bg-[#839958]/30' }}">
                     {{ $k->nama_kategori }}
                 </a>
             @endforeach

@@ -42,7 +42,7 @@ Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(functi
         ->name('komentar.store');
 
     // Direktori Bantuan
-    Route::view('/direktori-bantuan', 'pengguna.direktori-bantuan.index')
+    Route::get('/direktori-bantuan', [UserDashboardController::class, 'direktoriBantuan'])
         ->name('direktori');
 
     Route::get('/laporan-konten/cari', [KontenController::class, 'cariKonten'])
@@ -140,9 +140,6 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
     Route::get('/direktori-bantuan/{id}/edit', [AdminController::class, 'editDirektoriBantuan'])
         ->name('direktori-bantuan.edit');
-
-    Route::put('/direktori-bantuan/{id}', [AdminController::class, 'updateDirektoriBantuan'])
-        ->name('direktori-bantuan.update');
 
     Route::put('/direktori-bantuan/{id}', [AdminController::class, 'updateDirektoriBantuan'])
         ->name('direktori-bantuan.update');
