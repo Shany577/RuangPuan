@@ -45,6 +45,10 @@
                     class="block px-4 py-2.5 rounded-xl bg-[#839958] text-white font-semibold">
                     Riwayat Laporan
                 </a>
+                <a href="{{ route('admin.riwayat-laporan-kejadian.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Riwayat Laporan Kejadian
+                </a>
             </nav>
         </div>
 

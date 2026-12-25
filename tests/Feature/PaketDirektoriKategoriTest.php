@@ -86,6 +86,31 @@ class PaketDirektoriKategoriTest extends TestCase
         $this->assertDatabaseCount('direktori_bantuan', 0);
     }
 
+    public function test_directory_update_rejects_invalid_status_without_changing_the_service(): void
+    {
+        $id = DB::table('direktori_bantuan')->insertGetId([
+            'nama_lembaga' => 'Layanan Uji',
+            'status' => 'aktif',
+        ]);
+
+        $this->from(route('admin.direktori-bantuan.edit', $id))
+            ->put(route('admin.direktori-bantuan.update', $id), [
+                'nama_lembaga' => 'Layanan Diubah',
+                'status' => 'Tidak Aktif',
+            ])
+            ->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('direktori_bantuan', [
+            'id_bantuan' => $id,
+            'nama_lembaga' => 'Layanan Uji',
+            'status' => 'aktif',
+        ]);
+
+        $this->get(route('admin.direktori-bantuan.edit', $id))
+            ->assertOk()
+            ->assertSee('Nonaktif');
+    }
+
     public function test_admin_comment_page_and_directory_update_route_are_available(): void
     {
         DB::table('pengguna')->insert(['id_pengguna' => 1, 'nama' => 'Penulis Uji']);

@@ -44,9 +44,17 @@
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Tinjau Laporan Konten
                 </a>
+                <a href="{{ route('admin.laporan-kejadian.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Laporan Kejadian
+                </a>
                 <a href="{{ route('admin.riwayat-laporan.index') }}"
                     class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
                     Riwayat Laporan
+                </a>
+                <a href="{{ route('admin.riwayat-laporan-kejadian.index') }}"
+                    class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">
+                    Riwayat Laporan Kejadian
                 </a>
             </nav>
         </div>

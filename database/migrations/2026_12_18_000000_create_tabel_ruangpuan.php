@@ -18,6 +18,7 @@ return new class extends Migration
             $table->enum('peran', ['pengguna', 'admin', 'pengunjung'])->nullable();
             $table->enum('status_akun', ['aktif', 'non aktif', 'menunggu', 'ditolak'])->nullable();
             $table->dateTime('dibuat_pada')->nullable();
+            $table->string('foto', 255)->nullable();
         });
 
         Schema::create('kategori', function (Blueprint $table) {

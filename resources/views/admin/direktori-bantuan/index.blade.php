@@ -172,7 +172,15 @@
                                     -
                                 @endif
                             </td>
-                            <td class="p-4">{{ $item->status ?? '-' }}</td>
+                            <td class="p-4">
+                                @if ($item->status === 'aktif')
+                                    <span class="rounded-full bg-[#839958] px-2.5 py-1 text-xs font-semibold text-white">Aktif</span>
+                                @elseif ($item->status === 'non aktif')
+                                    <span class="rounded-full bg-[#D3968C] px-2.5 py-1 text-xs font-semibold text-[#0A3323]">Nonaktif</span>
+                                @else
+                                    -
+                                @endif
+                            </td>
 
                             <td class="p-4">
                                 <div class="flex gap-2">

@@ -20,7 +20,9 @@
                     'admin.komentar.index' => 'Daftar Komentar',
                     'admin.direktori-bantuan.index' => 'Kelola Direktori Bantuan',
                     'admin.laporan-konten.index' => 'Tinjau Laporan Konten',
+                    'admin.laporan-kejadian.index' => 'Laporan Kejadian',
                     'admin.riwayat-laporan.index' => 'Riwayat Laporan',
+                    'admin.riwayat-laporan-kejadian.index' => 'Riwayat Laporan Kejadian',
                 ] as $route => $label)
                     <a href="{{ route($route) }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs($route) ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                         {{ $label }}

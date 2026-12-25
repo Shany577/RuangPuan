@@ -131,6 +131,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/riwayat-laporan', [AdminController::class, 'riwayatLaporan'])
         ->name('riwayat-laporan.index');
 
+    Route::get('/riwayat-laporan-kejadian', [AdminController::class, 'riwayatLaporanKejadian'])
+        ->name('riwayat-laporan-kejadian.index');
+
     // Mengelola Direktori Bantuan
     Route::get('/direktori-bantuan', [AdminController::class, 'direktoriBantuan'])
         ->name('direktori-bantuan.index');

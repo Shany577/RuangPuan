@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use App\Models\User;
-use App\Models\Unggahan;
-use App\Models\Komentar;
-use App\Models\laporanKonten;
-use App\Models\LaporanKejadian;
 use App\Models\DirektoriBantuan;
-
+use App\Models\Kategori;
+use App\Models\Komentar;
+use App\Models\LaporanKejadian;
+use App\Models\LaporanKonten;
+use App\Models\Unggahan;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -40,8 +41,8 @@ class AdminController extends Controller
         $request->validate([
             'status_akun' => [
                 'required',
-                Rule::in(['aktif', 'non aktif'])
-            ]
+                Rule::in(['aktif', 'non aktif']),
+            ],
         ]);
 
         $pengguna = User::where('peran', 'pengguna')
@@ -55,7 +56,7 @@ class AdminController extends Controller
             'Status akun berhasil diperbarui.'
         );
     }
-    
+
     public function pendaftaran()
     {
         $this->pastikanAdmin();
@@ -75,8 +76,8 @@ class AdminController extends Controller
         $request->validate([
             'status_akun' => [
                 'required',
-                Rule::in(['aktif', 'ditolak'])
-            ]
+                Rule::in(['aktif', 'ditolak']),
+            ],
         ]);
 
         $pengguna = User::where('peran', 'pengguna')
@@ -98,14 +99,14 @@ class AdminController extends Controller
             ->orderBy('dibuat_pada', 'desc')
             ->get();
 
-        $pengajuan = \Illuminate\Support\Facades\DB::table('pengajuan_postingan')
+        $pengajuan = DB::table('pengajuan_postingan')
             ->join('pengguna', 'pengguna.id_pengguna', '=', 'pengajuan_postingan.pengguna_id')
             ->where('pengajuan_postingan.status', 'menunggu')
             ->select('pengajuan_postingan.*', 'pengguna.nama')
             ->orderBy('pengajuan_postingan.dibuat_pada')
             ->get();
 
-        $kategori = \App\Models\Kategori::orderBy('nama_kategori')->get();
+        $kategori = Kategori::orderBy('nama_kategori')->get();
 
         return view('admin.postingan.index', compact('postingan', 'pengajuan', 'kategori'));
     }
@@ -131,15 +132,15 @@ class AdminController extends Controller
             'komentar.pengguna',
             'komentar.unggahan',
             'pelapor',
-            'peninjau'
+            'peninjau',
         ])
-        ->where('status_laporan', '!=', 'selesai')
-        ->orderBy('dibuat_pada', 'desc')
-        ->get();
+            ->where('status_laporan', '!=', 'selesai')
+            ->orderBy('dibuat_pada', 'desc')
+            ->get();
 
         return view('admin.laporan-konten.index', compact('laporan'));
     }
-    
+
     // Menampilkan daftar laporan kejadian
     public function laporanKejadian()
     {
@@ -148,11 +149,13 @@ class AdminController extends Controller
         $laporan = LaporanKejadian::with([
             'pelapor',
             'peninjau',
-            'direktoriBantuan'
+            'direktoriBantuan',
         ])
-        ->where('status_laporan', '!=', 'selesai')
-        ->orderBy('dibuat_pada', 'desc')
-        ->get();
+            ->where(function ($query) {
+                $query->whereNull('status_laporan')->orWhere('status_laporan', '!=', 'selesai');
+            })
+            ->orderBy('dibuat_pada', 'desc')
+            ->get();
 
         return view('admin.laporan-kejadian.index', compact('laporan'));
     }
@@ -167,13 +170,29 @@ class AdminController extends Controller
             'komentar.pengguna',
             'komentar.unggahan',
             'pelapor',
-            'peninjau'
+            'peninjau',
         ])
-        ->where('status_laporan', 'selesai')
-        ->orderBy('ditinjau_pada', 'desc')
-        ->get();
+            ->where('status_laporan', 'selesai')
+            ->orderBy('ditinjau_pada', 'desc')
+            ->get();
 
         return view('admin.riwayat-laporan.index', compact('konten'));
+    }
+
+    public function riwayatLaporanKejadian()
+    {
+        $this->pastikanAdmin();
+
+        $laporan = LaporanKejadian::with([
+            'pelapor',
+            'peninjau',
+            'direktoriBantuan',
+        ])
+            ->where('status_laporan', 'selesai')
+            ->orderByDesc('dibuat_pada')
+            ->get();
+
+        return view('admin.riwayat-laporan-kejadian.index', compact('laporan'));
     }
 
     // Menampilkan daftar direktori bantuan

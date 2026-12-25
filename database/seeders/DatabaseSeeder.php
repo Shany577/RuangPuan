@@ -9,7 +9,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RuangPuanSeeder::class,
-            UserSeeder::class,
         ]);
     }
 }

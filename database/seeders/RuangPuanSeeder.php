@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Kategori;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class RuangPuanSeeder extends Seeder
 {
@@ -41,10 +40,7 @@ class RuangPuanSeeder extends Seeder
                 fn ($kategori) => Kategori::namaTernormalisasi($kategori->nama_kategori) === $nama
             );
 
-            if ($yangAda) {
-                DB::table('kategori')->where('id_kategori', $yangAda->id_kategori)
-                    ->update(['deskripsi' => $item['deskripsi']]);
-            } else {
+            if (! $yangAda) {
                 Kategori::create($item);
             }
         }
