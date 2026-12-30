@@ -11,6 +11,7 @@ use App\Models\Unggahan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -87,7 +88,35 @@ class AdminController extends Controller
         $pengguna->status_akun = $request->status_akun;
         $pengguna->save();
 
-        return back()->with('success', 'Status pendaftaran berhasil diperbarui.');
+        if (! $this->kirimEmailPendaftaran($pengguna)) {
+            return back()->with('success', 'Status pendaftaran berhasil diperbarui, tetapi email ke pendaftar gagal dikirim.');
+        }
+
+        return back()->with('success', 'Status pendaftaran berhasil diperbarui dan email sudah dikirim ke pendaftar.');
+    }
+
+    private function kirimEmailPendaftaran(User $pengguna): bool
+    {
+        $diterima = $pengguna->status_akun === 'aktif';
+
+        $subjek = $diterima
+            ? 'Akun RuangPuan kamu sudah aktif'
+            : 'Pendaftaran akun RuangPuan ditolak';
+
+        $isi = "Halo {$pengguna->nama},\n\n" . ($diterima
+            ? 'Pendaftaran akunmu sudah disetujui admin. Silakan login di ' . route('login') . '.'
+            : 'Mohon maaf, pendaftaran akunmu ditolak oleh admin.')
+            . "\n\nSalam,\nTim RuangPuan";
+
+        try {
+            Mail::raw($isi, fn ($pesan) => $pesan->to($pengguna->email)->subject($subjek));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+
+        return true;
     }
 
     // Menampilkan daftar postingan

@@ -7,28 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#F7F4D5] text-[#0A3323] font-sans min-h-screen flex flex-col md:flex-row">
-    <aside class="w-full md:w-64 shrink-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto bg-[#0A3323] text-white flex flex-col justify-between p-6">
-        <div>
-            <h1 class="text-2xl font-bold tracking-wide text-[#F7F4D5] mb-8">RuangPuan Admin</h1>
-            <nav class="space-y-2 text-sm">
-                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Dashboard Utama</a>
-                <a href="{{ route('admin.pengguna.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Kelola Akun Pengguna</a>
-                <a href="{{ route('admin.pendaftaran.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Persetujuan Pendaftaran</a>
-                <a href="{{ route('admin.kategori.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Kelola Kategori</a>
-                <a href="{{ route('admin.postingan.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Kelola Postingan</a>
-                <a href="{{ route('admin.komentar.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Daftar Komentar</a>
-                <a href="{{ route('admin.direktori-bantuan.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Kelola Direktori Bantuan</a>
-                <a href="{{ route('admin.laporan-konten.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Tinjau Laporan Konten</a>
-                <a href="{{ route('admin.laporan-kejadian.index') }}" aria-current="page" class="block px-4 py-2.5 rounded-xl bg-[#839958] text-white font-semibold">Laporan Kejadian</a>
-                <a href="{{ route('admin.riwayat-laporan.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Riwayat Laporan</a>
-                <a href="{{ route('admin.riwayat-laporan-kejadian.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30 transition">Riwayat Laporan Kejadian</a>
-            </nav>
-        </div>
-        <form action="{{ route('logout') }}" method="POST" class="mt-8">
-            @csrf
-            <button type="submit" class="w-full bg-[#D3968C] hover:bg-red-500 text-[#0A3323] hover:text-white font-semibold py-2 rounded-xl transition">Logout</button>
-        </form>
-    </aside>
+    @include('admin.partials.sidebar')
 
     <main class="flex-1 min-w-0 p-4 md:p-8">
         <section class="bg-white rounded-2xl shadow-md p-6">
@@ -51,6 +30,7 @@
                                 <th class="p-4">Pelapor</th>
                                 <th class="p-4">Peninjau</th>
                                 <th class="p-4">Direktori Bantuan</th>
+                                <th class="p-4">Chat</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -63,6 +43,9 @@
                                     <td class="p-4">{{ $item->pelapor?->nama ?? 'Tidak tersedia' }}</td>
                                     <td class="p-4">{{ $item->peninjau?->nama ?? 'Belum tersedia' }}</td>
                                     <td class="p-4">{{ $item->direktoriBantuan?->nama_lembaga ?? 'Belum tersedia' }}</td>
+                                    <td class="p-4">
+                                        <a href="{{ route('chat.show', $item->id_laporan_kejadian) }}" class="font-semibold underline">Buka chat</a>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

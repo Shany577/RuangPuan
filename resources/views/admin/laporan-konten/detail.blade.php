@@ -8,34 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="bg-[#F7F4D5] text-[#0A3323] font-sans min-h-screen flex">
+<body class="bg-[#F7F4D5] text-[#0A3323] font-sans min-h-screen flex flex-col md:flex-row">
 
-    <aside class="w-64 shrink-0 sticky top-0 h-screen bg-[#0A3323] text-white flex flex-col justify-between p-6">
-        <div>
-            <h1 class="text-2xl font-bold tracking-wide text-[#F7F4D5] mb-8">
-                RuangPuan Admin
-            </h1>
-
-            <nav class="space-y-2 text-sm">
-                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Dashboard Utama</a>
-                <a href="{{ route('admin.pengguna.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Kelola Akun Pengguna</a>
-                <a href="{{ route('admin.pendaftaran.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Persetujuan Pendaftaran</a>
-                <a href="{{ route('admin.kategori.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Kelola Kategori</a>
-                <a href="{{ route('admin.postingan.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Kelola Postingan</a>
-                <a href="{{ route('admin.laporan-konten.index') }}" class="block px-4 py-2.5 rounded-xl bg-[#839958] font-semibold">Tinjau Laporan Konten</a>
-                <a href="{{ route('admin.laporan-kejadian.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Tinjau Laporan Kejadian</a>
-                <a href="{{ route('admin.direktori-bantuan.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Kelola Direktori Bantuan</a>
-                <a href="{{ route('admin.riwayat-laporan.index') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">Riwayat Laporan</a>
-            </nav>
-        </div>
-
-        <form action="{{ route('logout') }}" method="POST" class="mt-8">
-            @csrf
-            <button type="submit" class="w-full bg-[#D3968C] hover:bg-red-500 text-[#0A3323] font-semibold py-2 rounded-xl">
-                Logout
-            </button>
-        </form>
-    </aside>
+    @include('admin.partials.sidebar')
 
     <main class="flex-1 min-w-0 p-8 space-y-5">
 

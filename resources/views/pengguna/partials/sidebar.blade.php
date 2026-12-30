@@ -32,7 +32,8 @@
                     Laporkan Konten
                 </a>
                 @if (Route::has('laporan-saya'))
-                    <a href="{{ route('laporan-saya') }}" class="block px-4 py-2.5 rounded-xl hover:bg-[#839958]/30">
+                    <a href="{{ route('laporan-saya') }}"
+                        class="block px-4 py-2.5 rounded-xl {{ request()->routeIs('laporan-saya', 'chat.show') ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
                         Laporan Saya
                     </a>
                 @endif

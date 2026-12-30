@@ -26,7 +26,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $penggunaBaru = User::create([
+        User::create([
             'nama' => $request->nama,
             'email' => $request->email,
             'kata_sandi' => $request->password, // otomatis di-hash oleh model User
@@ -35,10 +35,8 @@ class AuthController extends Controller
             'dibuat_pada' => now(),
         ]);
 
-        session(['pendaftar_terakhir_id' => $penggunaBaru->getKey()]);
-
         return redirect()->route('register')
-            ->with('success', 'Pendaftaran berhasil! Akun Anda sedang menunggu persetujuan admin. Silakan login setelah akun disetujui.');
+            ->with('success', 'Pendaftaran berhasil! Akun Anda sedang menunggu persetujuan admin. Hasilnya akan dikirim ke email kamu.');
     }
 
     public function login(Request $request)

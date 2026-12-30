@@ -7,34 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#F7F4D5] text-[#0A3323] font-sans min-h-screen flex flex-col lg:flex-row">
-    <aside class="w-full lg:w-64 shrink-0 bg-[#0A3323] text-white flex flex-col justify-between p-6">
-        <div>
-            <h1 class="text-2xl font-bold tracking-wide text-[#F7F4D5] mb-8">RuangPuan Admin</h1>
-            <nav class="space-y-2 text-sm">
-                @foreach ([
-                    'admin.dashboard' => 'Dashboard Utama',
-                    'admin.pengguna.index' => 'Kelola Akun Pengguna',
-                    'admin.pendaftaran.index' => 'Persetujuan Pendaftaran',
-                    'admin.kategori.index' => 'Kelola Kategori',
-                    'admin.postingan.index' => 'Kelola Postingan',
-                    'admin.komentar.index' => 'Daftar Komentar',
-                    'admin.direktori-bantuan.index' => 'Kelola Direktori Bantuan',
-                    'admin.laporan-konten.index' => 'Tinjau Laporan Konten',
-                    'admin.laporan-kejadian.index' => 'Laporan Kejadian',
-                    'admin.riwayat-laporan.index' => 'Riwayat Laporan',
-                    'admin.riwayat-laporan-kejadian.index' => 'Riwayat Laporan Kejadian',
-                ] as $route => $label)
-                    <a href="{{ route($route) }}" class="block px-4 py-2.5 rounded-xl {{ request()->routeIs($route) ? 'bg-[#839958] text-white font-semibold' : 'hover:bg-[#839958]/30' }}">
-                        {{ $label }}
-                    </a>
-                @endforeach
-            </nav>
-        </div>
-        <form action="{{ route('logout') }}" method="POST" class="mt-8">
-            @csrf
-            <button type="submit" class="w-full bg-[#D3968C] text-[#0A3323] font-semibold py-2 rounded-xl">Logout</button>
-        </form>
-    </aside>
+    @include('admin.partials.sidebar')
     <main class="flex-1 min-w-0 p-8">
         <section class="bg-white rounded-2xl shadow-md p-6">
             <h2 class="text-2xl font-bold mb-2">Daftar Komentar</h2>
