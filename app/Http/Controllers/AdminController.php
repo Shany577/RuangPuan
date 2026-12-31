@@ -302,11 +302,14 @@ class AdminController extends Controller
             ->where('status_akun', 'menunggu')
             ->count();
 
-        $jumlahLaporanKonten = LaporanKonten::count();
+        $jumlahLaporanKonten = LaporanKonten::where('status_laporan', '!=', 'selesai')->count();
+
+        $jumlahLaporanKejadian = LaporanKejadian::where('status_laporan', '!=', 'selesai')->count();
 
         return view('admin.dashboard', compact(
             'jumlahPendaftaran',
-            'jumlahLaporanKonten'
+            'jumlahLaporanKonten',
+            'jumlahLaporanKejadian'
         ));
     }
 }

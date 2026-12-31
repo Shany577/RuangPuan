@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Kategori;
+use App\Models\Unggahan;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -51,6 +52,13 @@ class KategoriController extends Controller
         $this->pastikanAdmin();
 
         $kategori = Kategori::findOrFail($id);
+
+        if (Unggahan::where('kategori_id_kategori1', $kategori->getKey())->exists()) {
+            return back()->withErrors([
+                'kategori' => 'Kategori tidak bisa dihapus karena masih dipakai oleh postingan.',
+            ]);
+        }
+
         $kategori->delete();
 
         return back()->with('success', 'Kategori berhasil dihapus.');
