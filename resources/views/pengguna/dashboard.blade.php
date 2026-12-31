@@ -140,6 +140,7 @@
                                     <span class="font-semibold text-[#0A3323]">{{ $k->pengguna->nama ?? 'Pengguna' }}</span>
                                     <span class="text-gray-400">{{ optional($k->dibuat_pada)->diffForHumans() }}</span>
                                 </p>
+				<p class="mt-1 break-words">{{ $k->isi_komentar }}</p>
                                 <div class="flex justify-end mt-1">
                                     @if ((int) $k->pengguna_id_pengguna === (int) Auth::id())
                                         <form method="POST" action="{{ route('pengguna.komentar.destroy', $k->id_komentar) }}"
