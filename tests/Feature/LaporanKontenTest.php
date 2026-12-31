@@ -78,16 +78,24 @@ class LaporanKontenTest extends TestCase
 
     // Pengguna melapor
 
-    public function test_formulir_dan_pencarian_konten(): void
+    public function test_tombol_lapor_langsung_menampilkan_konten(): void
     {
         $this->actingAs($this->pelapor);
 
-        $this->get(route('pengguna.konten'))->assertOk();
-        $this->getJson(route('pengguna.konten.cari', ['jenis' => 'postingan', 'q' => 'Judul']))
-            ->assertOk()->assertJsonFragment(['judul' => 'Judul dilaporkan']);
-        $this->getJson(route('pengguna.konten.cari', ['jenis' => 'komentar', 'q' => 'Komentar']))
-            ->assertOk()->assertJsonFragment(['isi' => 'Komentar dilaporkan']);
-        $this->getJson(route('pengguna.konten.cari', ['jenis' => 'lain']))->assertOk()->assertExactJson([]);
+        $this->get(route('pengguna.konten', ['jenis' => 'postingan', 'id' => $this->unggahan->getKey()]))
+            ->assertOk()->assertSee('Judul dilaporkan')->assertDontSee('Cari Konten');
+        $this->get(route('pengguna.konten', ['jenis' => 'komentar', 'id' => $this->komentar->getKey()]))
+            ->assertOk()->assertSee('Komentar dilaporkan');
+    }
+
+    public function test_tanpa_konten_pengguna_diarahkan_ke_beranda(): void
+    {
+        $this->actingAs($this->pelapor)->get(route('pengguna.konten'))
+            ->assertOk()->assertSee('Beranda Komunitas')->assertDontSee('Kirim Laporan');
+
+        $this->actingAs($this->penulis)
+            ->get(route('pengguna.konten', ['jenis' => 'postingan', 'id' => $this->unggahan->getKey()]))
+            ->assertOk()->assertDontSee('Kirim Laporan');
     }
 
     public function test_laporan_yang_sama_tidak_tersimpan_dua_kali(): void
