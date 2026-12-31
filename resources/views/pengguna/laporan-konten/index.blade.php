@@ -6,42 +6,24 @@
 <div class="bg-white rounded-2xl shadow-md p-6 space-y-4">
     <h2 class="text-xl font-bold">Laporkan Konten</h2>
 
+    @if ($konten)
     <form method="POST" action="{{ route('pengguna.konten.store') }}" class="space-y-4 text-sm">
         @csrf
 
-        <div>
-            <label class="block font-medium mb-1">Yang Dilaporkan</label>
-            <select name="jenis" id="jenis"
-                class="w-full px-3.5 py-2 rounded-xl border border-gray-200">
-                <option value="postingan" @selected($jenis === 'postingan')>Postingan</option>
-                <option value="komentar" @selected($jenis === 'komentar')>Komentar</option>
-            </select>
-        </div>
+        <input type="hidden" name="jenis" value="{{ $jenis }}">
+        <input type="hidden" name="{{ $jenis === 'postingan' ? 'unggahan_id' : 'komentar_id' }}"
+            value="{{ $konten->getKey() }}">
 
-        <div>
-            <label class="block font-medium mb-1">Cari Konten</label>
-            <input type="text" id="cari-konten"
-                placeholder="Ketik judul, nama akun, atau isi komentar..."
-                class="w-full px-3.5 py-2 rounded-xl border border-gray-200">
-
-            <div id="hasil-pencarian" class="mt-2 space-y-2"></div>
-            <p id="pesan-pencarian" class="text-gray-500 text-xs mt-2">
-                Ketik minimal 2 karakter untuk mencari konten.
-            </p>
-        </div>
-
-        <input type="hidden" name="unggahan_id" id="unggahan_id"
-            value="{{ old('unggahan_id') }}">
-        <input type="hidden" name="komentar_id" id="komentar_id"
-            value="{{ old('komentar_id') }}">
-
-        <div id="konten-dipilih" class="hidden p-3 rounded-xl bg-[#F7F4D5]">
-            <p class="font-semibold text-[#0A3323]">Konten yang dipilih:</p>
-            <p id="detail-dipilih" class="mt-1 text-gray-700"></p>
-            <button type="button" id="ganti-pilihan"
-                class="text-xs text-red-600 font-semibold mt-2">
-                Ganti pilihan
-            </button>
+        <div class="p-3 rounded-xl bg-[#F7F4D5] break-words">
+            @if ($jenis === 'postingan')
+                <p class="font-semibold text-[#0A3323]">Postingan yang dilaporkan: {{ $konten->judul }}</p>
+                <p class="text-xs text-gray-500 mt-1">Pemilik: {{ $konten->pengguna->nama ?? 'Anggota' }}</p>
+                <p class="mt-2 text-gray-700">{{ \Illuminate\Support\Str::limit($konten->isi, 120) }}</p>
+            @else
+                <p class="font-semibold text-[#0A3323]">Komentar yang dilaporkan pada: {{ $konten->unggahan->judul }}</p>
+                <p class="text-xs text-gray-500 mt-1">Komentar oleh: {{ $konten->pengguna->nama ?? 'Anggota' }}</p>
+                <p class="mt-2 text-gray-700">{{ $konten->isi_komentar }}</p>
+            @endif
         </div>
 
         <div>
@@ -70,139 +52,11 @@
             </button>
         </div>
     </form>
+    @else
+        <p class="text-sm text-gray-600">
+            Untuk melapor, klik tombol Laporkan pada postingan atau komentar di
+            <a href="{{ route('pengguna.dashboard') }}" class="font-semibold underline">Beranda Komunitas</a>.
+        </p>
+    @endif
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const jenis = document.getElementById('jenis');
-    const input = document.getElementById('cari-konten');
-    const hasil = document.getElementById('hasil-pencarian');
-    const pesan = document.getElementById('pesan-pencarian');
-    const unggahanId = document.getElementById('unggahan_id');
-    const komentarId = document.getElementById('komentar_id');
-    const kontenDipilih = document.getElementById('konten-dipilih');
-    const detailDipilih = document.getElementById('detail-dipilih');
-    const gantiPilihan = document.getElementById('ganti-pilihan');
-
-    let timer;
-
-    function bersihkanPilihan() {
-        unggahanId.value = '';
-        komentarId.value = '';
-        kontenDipilih.classList.add('hidden');
-        input.disabled = false;
-        input.value = '';
-        hasil.innerHTML = '';
-        pesan.textContent = 'Ketik minimal 2 karakter untuk mencari konten.';
-    }
-
-    jenis.addEventListener('change', function () {
-        bersihkanPilihan();
-    });
-
-    input.addEventListener('input', function () {
-        clearTimeout(timer);
-
-        const kataKunci = input.value.trim();
-
-        if (kataKunci.length < 2) {
-            hasil.innerHTML = '';
-            pesan.textContent = 'Ketik minimal 2 karakter untuk mencari konten.';
-            return;
-        }
-
-        pesan.textContent = 'Mencari konten...';
-
-        timer = setTimeout(async function () {
-            try {
-                const url = new URL(
-                    @json(route('pengguna.konten.cari')),
-                    window.location.origin
-                );
-
-                url.searchParams.set('jenis', jenis.value);
-                url.searchParams.set('q', kataKunci);
-
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Pencarian gagal');
-
-                const data = await response.json();
-
-                hasil.innerHTML = '';
-
-                if (data.length === 0) {
-                    pesan.textContent = 'Konten tidak ditemukan.';
-                    return;
-                }
-
-                pesan.textContent = 'Pilih konten yang ingin dilaporkan.';
-
-                data.forEach(function (item) {
-                    const tombol = document.createElement('button');
-                    tombol.type = 'button';
-                    tombol.className =
-                        'w-full text-left p-3 border border-gray-200 rounded-xl hover:bg-[#F7F4D5] transition';
-
-                    const judul = document.createElement('p');
-                    judul.className = 'font-semibold text-[#0A3323]';
-
-                    const pemilik = document.createElement('p');
-                    pemilik.className = 'text-xs text-gray-500 mt-1';
-
-                    const isi = document.createElement('p');
-                    isi.className = 'text-sm text-gray-700 mt-2';
-
-                    if (jenis.value === 'postingan') {
-                        judul.textContent = item.judul;
-                        pemilik.textContent = 'Pemilik: ' + item.pemilik;
-                        isi.textContent = item.isi;
-                    } else {
-                        judul.textContent = 'Postingan: ' + item.judul_postingan;
-                        pemilik.textContent = 'Komentar oleh: ' + item.pemilik;
-                        isi.textContent = item.isi;
-                    }
-
-                    tombol.append(judul, pemilik, isi);
-
-                    tombol.addEventListener('click', function () {
-                        unggahanId.value = jenis.value === 'postingan' ? item.id : '';
-                        komentarId.value = jenis.value === 'komentar' ? item.id : '';
-
-                        detailDipilih.textContent =
-                            jenis.value === 'postingan'
-                                ? item.judul + ' — Pemilik: ' + item.pemilik
-                                : item.judul_postingan + ' — Komentar oleh: ' +
-                                  item.pemilik + ' — "' + item.isi + '"';
-
-                        kontenDipilih.classList.remove('hidden');
-                        input.disabled = true;
-                        hasil.innerHTML = '';
-                        pesan.textContent = '';
-                    });
-
-                    hasil.appendChild(tombol);
-                });
-            } catch (error) {
-                hasil.innerHTML = '';
-                pesan.textContent = 'Terjadi kesalahan saat mencari konten.';
-            }
-        }, 300);
-    });
-
-    gantiPilihan.addEventListener('click', bersihkanPilihan);
-
-    document.querySelector('form').addEventListener('submit', function (event) {
-        const id = jenis.value === 'postingan'
-            ? unggahanId.value
-            : komentarId.value;
-
-        if (!id) {
-            event.preventDefault();
-            alert('Silakan cari dan pilih konten yang ingin dilaporkan.');
-        }
-    });
-});
-</script>
-@endpush
