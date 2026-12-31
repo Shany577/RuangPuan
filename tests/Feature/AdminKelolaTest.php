@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\DirektoriBantuan;
 use App\Models\Kategori;
+use App\Models\LaporanKejadian;
+use App\Models\LaporanKonten;
+use App\Models\Unggahan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -75,6 +78,55 @@ class AdminKelolaTest extends TestCase
 
         $this->delete(route('admin.kategori.destroy', $kategori->getKey()))->assertSessionHas('success');
         $this->assertDatabaseMissing('kategori', ['nama_kategori' => 'Kerja']);
+    }
+
+    private function buatPostingan(Kategori $kategori): Unggahan
+    {
+        return Unggahan::create([
+            'judul' => 'Judul uji',
+            'isi' => 'Isi uji',
+            'status_moderasi' => 'tampil',
+            'dibuat_pada' => now(),
+            'pengguna_id_pengguna' => $this->admin->getKey(),
+            'kategori_id_kategori1' => $kategori->getKey(),
+        ]);
+    }
+
+    public function test_kategori_yang_masih_dipakai_tidak_bisa_dihapus(): void
+    {
+        $kategori = Kategori::create(['nama_kategori' => 'Dipakai']);
+        $this->buatPostingan($kategori);
+
+        $this->delete(route('admin.kategori.destroy', $kategori->getKey()))
+            ->assertSessionHasErrors('kategori');
+
+        $this->assertDatabaseHas('kategori', ['nama_kategori' => 'Dipakai']);
+    }
+
+    public function test_dashboard_hanya_menghitung_laporan_yang_belum_selesai(): void
+    {
+        $postingan = $this->buatPostingan(Kategori::create(['nama_kategori' => 'Cerita']));
+
+        foreach (['menunggu', 'selesai'] as $status) {
+            LaporanKonten::create([
+                'alasan' => 'Spam',
+                'status_laporan' => $status,
+                'dibuat_pada' => now(),
+                'unggahan_id_unggahan' => $postingan->getKey(),
+                'unggahan_pengguna_id_pengguna' => $this->admin->getKey(),
+                'pengguna_id_pengguna1' => $this->admin->getKey(),
+            ]);
+            LaporanKejadian::create([
+                'kronologi' => 'Data karangan',
+                'status_laporan' => $status,
+                'dibuat_pada' => now(),
+                'pengguna_id_pengguna1' => $this->admin->getKey(),
+            ]);
+        }
+
+        $this->get(route('admin.dashboard'))->assertOk()
+            ->assertViewHas('jumlahLaporanKonten', 1)
+            ->assertViewHas('jumlahLaporanKejadian', 1);
     }
 
     public function test_admin_mengubah_dan_menghapus_direktori_bantuan(): void
