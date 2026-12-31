@@ -22,10 +22,25 @@ class KontenController extends Controller
 
     public function formLapor(Request $request)
     {
-        return view('pengguna.laporan-konten.index', [
-            'jenis' => old('jenis', $request->query('jenis', 'postingan')),
-            'dipilih' => $request->query('id'),
-        ]);
+        $jenis = $request->query('jenis');
+        $id = (int) $request->query('id');
+
+        // Konten dipilih lewat tombol Laporkan di beranda
+        $konten = null;
+        if ($jenis === 'postingan') {
+            $konten = Unggahan::with('pengguna')->where('status_moderasi', 'tampil')->find($id);
+        } elseif ($jenis === 'komentar') {
+            $konten = Komentar::with(['pengguna', 'unggahan'])->where('status_moderasi', 'tampil')
+                ->whereHas('unggahan', fn ($q) => $q->where('status_moderasi', 'tampil'))
+                ->find($id);
+        }
+
+        // konten milik sendiri tidak bisa dilaporkan
+        if ($konten && (int) $konten->pengguna_id_pengguna === (int) Auth::id()) {
+            $konten = null;
+        }
+
+        return view('pengguna.laporan-konten.index', compact('jenis', 'konten'));
     }
     
     public function detailLaporan($id)
@@ -55,70 +70,6 @@ class KontenController extends Controller
         }
 
         return view('admin.laporan-konten.detail', compact('laporan', 'gambar'));
-    }
-
-    public function cariKonten(Request $request)
-    {
-        $jenis = $request->query('jenis');
-        $kataKunci = trim($request->query('q', ''));
-
-        if (!in_array($jenis, ['postingan', 'komentar'])) {
-            return response()->json([]);
-        }
-
-        if ($jenis === 'postingan') {
-            $hasil = Unggahan::with('pengguna')
-                ->where('status_moderasi', 'tampil')
-                ->where('pengguna_id_pengguna', '!=', Auth::id())
-                ->where(function ($query) use ($kataKunci) {
-                    $query->where('judul', 'like', "%{$kataKunci}%")
-                        ->orWhereHas('pengguna', function ($q) use ($kataKunci) {
-                            $q->where('nama', 'like', "%{$kataKunci}%");
-                        });
-                })
-                ->orderByDesc('dibuat_pada')
-                ->limit(20)
-                ->get()
-                ->map(function ($p) {
-                    return [
-                        'id' => $p->id_unggahan,
-                        'judul' => $p->judul,
-                        'pemilik' => $p->pengguna->nama ?? 'Anggota',
-                        'isi' => Str::limit($p->isi, 120),
-                    ];
-                });
-
-            return response()->json($hasil);
-        }
-
-        $hasil = Komentar::with(['pengguna', 'unggahan'])
-            ->where('status_moderasi', 'tampil')
-            ->where('pengguna_id_pengguna', '!=', Auth::id())
-            ->whereHas('unggahan', function ($q) {
-                $q->where('status_moderasi', 'tampil');
-            })
-            ->where(function ($query) use ($kataKunci) {
-                $query->where('isi_komentar', 'like', "%{$kataKunci}%")
-                    ->orWhereHas('pengguna', function ($q) use ($kataKunci) {
-                        $q->where('nama', 'like', "%{$kataKunci}%");
-                    })
-                    ->orWhereHas('unggahan', function ($q) use ($kataKunci) {
-                        $q->where('judul', 'like', "%{$kataKunci}%");
-                    });
-            })
-            ->orderByDesc('dibuat_pada')
-            ->limit(20)
-            ->get()
-            ->map(function ($k) {
-                return [
-                    'id' => $k->id_komentar,
-                    'judul_postingan' => $k->unggahan->judul ?? 'Postingan tidak ditemukan',
-                    'pemilik' => $k->pengguna->nama ?? 'Anggota',
-                    'isi' => $k->isi_komentar,
-                ];
-            });
-
-        return response()->json($hasil);
     }
 
     public function kirimLaporan(Request $request)

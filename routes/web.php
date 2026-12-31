@@ -52,8 +52,6 @@ Route::middleware(['auth'])->prefix('pengguna')->name('pengguna.')->group(functi
     Route::get('/direktori-bantuan', [UserDashboardController::class, 'direktoriBantuan'])
         ->name('direktori');
 
-    Route::get('/laporan-konten/cari', [KontenController::class, 'cariKonten'])
-    ->name('konten.cari');
 
     // Laporan Konten
     Route::get('/laporan-konten', [KontenController::class, 'formLapor'])
